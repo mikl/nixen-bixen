@@ -129,6 +129,12 @@
         };
       };
 
+      # Offer Helios as a Tailscale exit node. "server" turns on IP
+      # forwarding; the node still has to be approved as an exit node in
+      # the admin console (or by an autoApprovers rule in the ACL).
+      services.tailscale.useRoutingFeatures = "server";
+      services.tailscale.extraSetFlags = [ "--advertise-exit-node" ];
+
       # HP's BIOS isn't on LVFS, but the Secure Boot dbx and the SSD
       # firmware are.
       services.fwupd.enable = true;
