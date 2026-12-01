@@ -4,16 +4,25 @@
 { ... }:
 {
   flake.nixosModules.localdev =
-    { ... }:
+    { config, lib, ... }:
     {
+      # Published container ports bypass the NixOS firewall, so bind them to
+      # localhost unless a port mapping names another address explicitly.
+      virtualisation.docker.daemon.settings = lib.mkIf config.virtualisation.docker.enable {
+        ip = "127.0.0.1";
+      };
+
       # Allow non-root users to pass settings to the Nix daemon (needed by devenv).
       nix.settings.trusted-users = [
         "root"
         "mikl"
       ];
-      # Let Docker containers reach dev servers running on the host.
+      # Let Docker containers reach dev servers running on the host. Matched
+      # on Docker's bridges (docker0 and Compose's br-*) rather than its
+      # address range, which a LAN in 172.16.0.0/12 would also match.
       networking.firewall.extraInputRules = ''
-        ip saddr 172.16.0.0/12 tcp dport 3000 accept comment "docker -> host dev servers"
+        iifname "docker0" tcp dport 3000 accept comment "docker -> host dev servers"
+        iifname "br-*" tcp dport 3000 accept comment "docker compose -> host dev servers"
       '';
     };
 }
