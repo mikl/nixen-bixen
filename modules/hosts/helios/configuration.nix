@@ -22,6 +22,7 @@
         self.nixosModules.en_DA_locale
         self.nixosModules.keyboard
         self.nixosModules.localdev
+        self.nixosModules.matrixBridges
         self.nixosModules.syncthing
         self.nixosModules.tailscaleConfiguration
         self.nixosModules.heliosDisko
