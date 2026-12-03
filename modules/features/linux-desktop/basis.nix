@@ -4,7 +4,37 @@
 { self, inputs, ... }:
 {
   flake.homeModules.linuxDesktopBasis =
-    { pkgs, unstable, ... }:
+    { pkgs, lib, unstable, ... }:
+    let
+      # Chromium 158 picks its key backend from XDG_CURRENT_DESKTOP, so a
+      # Plasma session keeps talking to KWallet unless this flag is on the
+      # command line. The desktop files that use a store path have to point
+      # at the wrapped binary; a bare command name finds it on PATH.
+      # pname stays the upstream name: browsersPicker finds packages with
+      # lib.getName, which reads pname before the derivation name.
+      withLibsecret =
+        pkg: bin:
+        pkgs.symlinkJoin {
+          name = "${pkg.pname or pkg.name}-gnome-libsecret";
+          pname = lib.getName pkg;
+          paths = [ pkg ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          meta = (pkg.meta or { }) // {
+            mainProgram = bin;
+          };
+          postBuild = ''
+            wrapProgram "$out/bin/${bin}" \
+              --add-flags --password-store=gnome-libsecret
+            for desktop in "$out"/share/applications/*.desktop; do
+              [ -e "$desktop" ] || continue
+              target=$(readlink -f "$desktop")
+              rm -f "$desktop"
+              cp "$target" "$desktop"
+              sed -i "s|${pkg}|$out|g" "$desktop"
+            done
+          '';
+        };
+    in
     {
       imports = [
         self.homeModules.unstablePkgs
@@ -31,11 +61,11 @@
 
         # Browsers.
         # Removed from nixpkgs (unmaintained); unstable still carries it for now.
-        unstable.brave-origin
+        (withLibsecret unstable.brave-origin "brave-origin")
         firefox
 
         # Communication.
-        signal-desktop
+        (withLibsecret pkgs.signal-desktop "signal-desktop")
         zapzap # Whatsapp desktop client.
         zulip
         zulip-term
