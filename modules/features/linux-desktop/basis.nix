@@ -38,6 +38,7 @@
         signal-desktop
         zapzap # Whatsapp desktop client.
         zulip
+        zulip-term
 
         # Apple Music desktop client. Not in nixpkgs, so it comes from its own
         # flake, which repackages the upstream deb inside an FHS environment.
