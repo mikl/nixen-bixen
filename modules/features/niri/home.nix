@@ -688,13 +688,15 @@
               Mod+Shift+V { switch-focus-between-floating-and-tiling; }
               Mod+Ctrl+W { toggle-column-tabbed-display; }
 
-              // Screenshots go through niri's own capture, as in the old config,
-              // rather than Noctalia's. Mod+Shift+3 mirrors macOS.
-              Mod+Shift+3 { screenshot-screen; }
-              Mod+Shift+4 { screenshot; }
-              Print { screenshot; }
-              Ctrl+Print { screenshot-screen; }
-              Alt+Print { screenshot-window; }
+              // Noctalia's capture: it saves to ~/Pictures/Screenshots and copies
+              // to the clipboard by default, and can annotate before either.
+              // Mod+Shift+3/4/5 mirror macOS; 4 opens the editor, Print skips it.
+              Mod+Shift+3 hotkey-overlay-title="Screenshot Screen" { ${msg [ "screenshot-fullscreen" ]}; }
+              Mod+Shift+4 hotkey-overlay-title="Screenshot Region and Annotate" { ${msg [ "screenshot-region" "--annotate" ]}; }
+              Mod+Shift+5 hotkey-overlay-title="Draw on Screen" { ${msg [ "screenshot-annotate" ]}; }
+              Print { ${msg [ "screenshot-region" ]}; }
+              Ctrl+Print { ${msg [ "screenshot-fullscreen" ]}; }
+              Alt+Print { ${msg [ "screenshot-window" ]}; }
 
               Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
               Mod+Shift+P { power-off-monitors; }
