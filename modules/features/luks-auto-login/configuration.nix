@@ -36,9 +36,11 @@
   pam_authenticate at all — and it answers any PAM prompt with a null response.
   pam_systemd_loadkey and pam_gnome_keyring are both auth-phase modules, so
   under greetd neither would run and the keyring would stay locked. Every other
-  lightweight greeter (regreet, tuigreet) is a greetd frontend and inherits
-  the same behaviour. plasma-login-manager, by contrast, runs a real PAM auth
-  stack for autologin — `plasmalogin-autologin`, patched below.
+  lightweight greeter (regreet, tuigreet, noctalia-greeter) is a greetd
+  frontend and inherits the same behaviour. plasma-login-manager, by contrast,
+  runs a real PAM auth stack for autologin — `plasmalogin-autologin`, patched
+  below — and is an independent NixOS module, so it survives
+  `services.desktopManager.plasma6` being turned off.
 
   plasmalogin-autologin sets useDefaultRules = false, so
   `enableGnomeKeyring = true` on that service adds nothing. The auth rule has
