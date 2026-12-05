@@ -254,55 +254,12 @@
 
       eldritchGtkCss = builtins.readFile "${eldritchAdw}/themes/${gtkVariant.css}.css";
 
-      # The accent is what Plasma derives from the scheme's Selection colour
-      # (accentColorFromColorScheme below), which mkScheme sets to green.
-      accent =
-        {
-          Eldritch = palettes.cthulhu;
-          EldritchAbyss = palettes.abyss;
-          EldritchDusk = palettes.dusk;
-        }
-        .${activeScheme}.green;
-
-      /**
-        Breeze with the accent baked in, for both toolkits.
-
-        GTK apps have nothing but hicolor without a theme on disk, and Thunar
-        then draws its own low-resolution PNGs, so some theme has to be
-        installed and named. Breeze is SVG throughout, so it stays sharp at 2x.
-
-        Breeze's folders and other accented icons carry a
-        `.ColorScheme-Accent { color: … }` rule that KDE's icon loader
-        rewrites at draw time. GTK never does, so it would show stock Breeze
-        blue. This theme holds a copy of just those icons with the rule set
-        to the accent, and inherits Breeze for everything else. KDE apps use
-        it too, so both toolkits agree.
-      */
-      baseIconTheme = if gtkVariant.dark then "breeze-dark" else "breeze";
-      iconTheme = "${baseIconTheme}-eldritch";
-      breezeEldritch =
-        pkgs.runCommandLocal iconTheme
-          {
-            src = "${pkgs.kdePackages.breeze-icons}/share/icons/${baseIconTheme}";
-          }
-          ''
-            out_theme=$out/share/icons/${iconTheme}
-            mkdir -p "$out_theme"
-
-            sed -e 's/^Name\(\[[^]]*\]\)\?=.*/Name=Breeze Eldritch/' \
-                -e 's/^Inherits=.*/Inherits=${baseIconTheme}/' \
-                "$src/index.theme" | awk '!/^Name=/ || !seen++' > "$out_theme/index.theme"
-
-            cd "$src"
-            # Symlinked names are included: a lookup that finds the name here
-            # must get the tinted copy, not fall through to Breeze's blue one.
-            find . -name '*.svg' \( -type f -o -type l \) | while read -r f; do
-              grep -q 'ColorScheme-Accent' "$f" || continue
-              mkdir -p "$out_theme/$(dirname "$f")"
-              sed -E 's/(\.ColorScheme-Accent *\{ *color: *)#[0-9A-Fa-f]{3,8}/\1${accent}/' \
-                "$f" > "$out_theme/$f"
-            done
-          '';
+      # Breeze for both toolkits. GTK apps have nothing but hicolor without a
+      # theme on disk and named in their settings. Breeze is SVG throughout,
+      # so it stays sharp at 2x. Its accent-coloured icons (folders, mostly)
+      # are recoloured at draw time by KDE apps and by Luciole; other GTK
+      # apps show them in stock Breeze blue.
+      iconTheme = if gtkVariant.dark then "breeze-dark" else "breeze";
     in
     {
       imports = [
@@ -327,7 +284,7 @@
         colorScheme = if gtkVariant.dark then "dark" else "light";
         iconTheme = {
           name = iconTheme;
-          package = breezeEldritch;
+          package = pkgs.kdePackages.breeze-icons;
         };
         theme = {
           name = "adw-gtk3-dark";
@@ -354,10 +311,6 @@
         gwenview
         kompare
         okular
-
-        # What the -eldritch icon theme inherits everything but the accented
-        # icons from.
-        breeze-icons
       ];
     };
 }
