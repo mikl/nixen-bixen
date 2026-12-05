@@ -459,7 +459,7 @@
           }
 
           window-rule {
-              match app-id=r#"(?i)^zulip$"#
+              match app-id=r#"(?i)^(org\.zulip\.)?zulip$"#
               match app-id=r#"(?i)^signal$"#
               match app-id=r#"(?i)^(com\.rtosta\.)?zapzap$"#
               match app-id=r#"(?i)^proton-mail$"#
@@ -515,7 +515,7 @@
               match app-id=r#"(?i)^proton-mail$"#
               match app-id=r#"(?i)^ch\.proton\.bridge-gui$"#
               match app-id=r#"(?i)^signal$"#
-              match app-id=r#"(?i)^zulip$"#
+              match app-id=r#"(?i)^(org\.zulip\.)?zulip$"#
               match app-id=r#"(?i)^(com\.rtosta\.)?zapzap$"#
               // Gmail and Messenger, by PWAsForFirefox site ID.
               match app-id=r#"^FFPWA-04334C99A477587D3281AF14B9$"#
