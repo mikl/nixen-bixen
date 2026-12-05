@@ -9,7 +9,7 @@
   stays enabled. See modules/features/luks-auto-login for why it
   cannot be swapped for greetd.
 */
-{ ... }:
+{ inputs, ... }:
 {
   flake.nixosModules.niriConfiguration =
     {
@@ -18,28 +18,37 @@
       pkgs,
       ...
     }:
+    let
+      luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    in
     {
+      imports = [ inputs.luciole.nixosModules.default ];
+
       programs.niri = {
         enable = true;
 
         # Nautilus would only be here to back the GNOME portal's file chooser,
-        # and it brings Apache along through gnome-user-share. Without it the
-        # niri module sends FileChooser to xdg-desktop-portal-gtk. Everything
-        # else stays on the GNOME portal, the only backend that can screencast
-        # under niri.
+        # and it brings Apache along through gnome-user-share. Luciole answers
+        # the file chooser instead (below). Everything else stays on the GNOME
+        # portal, the only backend that can screencast under niri.
         useNautilus = false;
       };
 
-      # The file manager. Its removable-media sidebar goes through GIO's
-      # volume monitor, which is gvfs.
-      programs.thunar = {
+      # Luciole, Noctalia's file manager. Its Trash and remote locations
+      # (SFTP, SMB, WebDAV) go through GVfs.
+      programs.luciole = {
         enable = true;
-        # Extract/compress entries in the context menu, handed to xarchiver.
-        plugins = [ pkgs.thunar-archive-plugin ];
+        package = luciole;
       };
       services.gvfs.enable = lib.mkDefault true;
-      # Thumbnails in Thunar (D-Bus thumbnailing service).
-      services.tumbler.enable = lib.mkDefault true;
+
+      # Luciole also answers other apps' Open and Save dialogs. Its module
+      # only installs the package, so register the portal backend here and
+      # put it ahead of the GTK one the niri module picks without Nautilus.
+      xdg.portal = {
+        extraPortals = [ luciole ];
+        config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "luciole;gtk";
+      };
 
       # programs.niri already sends the Secret portal to gnome-keyring, and
       # luksAutoLogin unlocks the login keyring from the LUKS passphrase. Noctalia
@@ -84,10 +93,8 @@
         kdePackages.breeze # breeze_cursors, the theme niri/home.nix asks for
         xwayland-satellite # niri spawns this on demand for X11 clients
 
-        # The archive manager behind thunar-archive-plugin, and the tools it
-        # shells out to for each format (tar and its compressors are already
-        # on every system).
-        xarchiver
+        # Archive tools for the shell. Luciole handles archives itself, but
+        # needs a system 7-Zip for encrypted 7z.
         p7zip
         unrar # unfreeRedistributable; allowUnfree is on in common/nixos.nix
         unzip

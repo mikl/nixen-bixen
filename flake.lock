@@ -286,6 +286,26 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796484942,
+        "narHash": "sha256-Qij27Bo9ZKbmDE7TxeJwblwKwxI7RVRq0h8Rgl54cmI=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "5fc4d6040217c0ea355241b057abf44cc2b1a4a4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "marskal-terminal": {
       "inputs": {
         "nixpkgs": [
@@ -567,6 +587,7 @@
         "import-tree": "import-tree",
         "lanzaboote": "lanzaboote",
         "ldddns": "ldddns",
+        "luciole": "luciole",
         "marskal-terminal": "marskal-terminal",
         "nix-darwin": "nix-darwin",
         "nix-weiter": "nix-weiter",

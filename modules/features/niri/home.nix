@@ -501,7 +501,7 @@
               // is niri's own default, kept alongside it. Mod+E for the file
               // manager matches KDE's Meta+E.
               Mod+Ctrl+T hotkey-overlay-title="Open a Terminal" { spawn "ghostty"; }
-              Mod+Ctrl+E hotkey-overlay-title="Open Files" { spawn "thunar"; }
+              Mod+Ctrl+E hotkey-overlay-title="Open Files" { spawn "luciole"; }
 
               // Noctalia panels. Mod+Space was fuzzel in the old config.
               Mod+Ctrl+D hotkey-overlay-title="Application Launcher" { ${
