@@ -53,7 +53,7 @@
       };
 
       # Breeze and the KDE platform theme for Qt apps outside Plasma, so
-      # Dolphin/Kate/Okular look the way they do in the Plasma session.
+      # Gwenview/Kompare/Okular look the way they do in the Plasma session.
       # Deliberately no `qt.style`: that sets QT_STYLE_OVERRIDE system-wide,
       # which would also override whatever widget style System Settings has
       # been told to use in the Plasma session. plasma-integration picks the
