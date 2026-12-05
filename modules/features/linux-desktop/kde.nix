@@ -253,6 +253,12 @@
       gtkVariant = gtkVariants.${activeScheme};
 
       eldritchGtkCss = builtins.readFile "${eldritchAdw}/themes/${gtkVariant.css}.css";
+
+      # Breeze for both toolkits. KDE apps fall back to a copy bundled into
+      # KIconThemes, but GTK apps have nothing but hicolor without a theme on
+      # disk, and Thunar then draws its own low-resolution PNGs. Breeze is
+      # SVG throughout, so it stays sharp at 2x.
+      iconTheme = if gtkVariant.dark then "breeze-dark" else "breeze";
     in
     {
       imports = [
@@ -266,6 +272,7 @@
         enable = true;
         workspace.colorScheme = activeScheme;
         configFile.kdeglobals.General.accentColorFromColorScheme = true;
+        configFile.kdeglobals.Icons.Theme = iconTheme;
       };
 
       # GTK3 apps use adw-gtk3-dark; the Eldritch CSS overrides Adwaita
@@ -274,6 +281,10 @@
       gtk = {
         enable = true;
         colorScheme = if gtkVariant.dark then "dark" else "light";
+        iconTheme = {
+          name = iconTheme;
+          package = pkgs.kdePackages.breeze-icons;
+        };
         theme = {
           name = "adw-gtk3-dark";
           package = pkgs.adw-gtk3;
