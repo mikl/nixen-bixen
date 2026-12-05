@@ -4,7 +4,27 @@
 { self, inputs, ... }:
 {
   flake.homeModules.linuxDesktopDevelop =
-    { pkgs, unstable, ... }:
+    { pkgs, lib, unstable, ... }:
+    let
+      # See linuxDesktopBasis. Chromium and Vivaldi are launched by name, so
+      # wrapping the binary is enough; the desktop files do not use a store path.
+      # pname stays the upstream name so browsersPicker can still find them.
+      withLibsecret =
+        pkg: bin:
+        pkgs.symlinkJoin {
+          name = "${pkg.pname or pkg.name}-gnome-libsecret";
+          pname = lib.getName pkg;
+          paths = [ pkg ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          meta = (pkg.meta or { }) // {
+            mainProgram = bin;
+          };
+          postBuild = ''
+            wrapProgram "$out/bin/${bin}" \
+              --add-flags --password-store=gnome-libsecret
+          '';
+        };
+    in
     {
       imports = [ self.homeModules.unstablePkgs ];
 
@@ -24,9 +44,9 @@
         inputs.zed-delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
 
         # Extra browsers for software development
-        chromium
+        (withLibsecret chromium "chromium")
         # librewolf # nixpkg currently unmaintained
-        vivaldi
+        (withLibsecret vivaldi "vivaldi")
       ];
     };
 }

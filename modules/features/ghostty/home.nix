@@ -31,6 +31,10 @@
           tab-inherit-working-directory = false;
           split-inherit-working-directory = true;
 
+          # niri sizes the window: a window-rule gives it a 2/3-width column,
+          # which a maximize request here would override.
+          window-decoration = false;
+
           keybind = [
             # Make shift-insert do regular paste.
             "shift+insert=paste_from_clipboard"
