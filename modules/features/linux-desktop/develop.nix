@@ -4,7 +4,7 @@
 { self, inputs, ... }:
 {
   flake.homeModules.linuxDesktopDevelop =
-    { pkgs, lib, unstable, ... }:
+    { pkgs, lib, ... }:
     let
       # See linuxDesktopBasis. Chromium and Vivaldi are launched by name, so
       # wrapping the binary is enough; the desktop files do not use a store path.
@@ -26,8 +26,6 @@
         };
     in
     {
-      imports = [ self.homeModules.unstablePkgs ];
-
       home.packages = with pkgs; [
         # TODO: lagoon CLI
         _1password-cli
@@ -38,7 +36,7 @@
         inkscape
         sourcegit
         svgo
-        unstable.zed-editor
+        zed-editor
 
         # Zed’s Delta. Proprietary, packaged in its own flake.
         inputs.zed-delta.packages.${pkgs.stdenv.hostPlatform.system}.delta

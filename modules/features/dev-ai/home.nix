@@ -7,7 +7,6 @@
     {
       config,
       pkgs,
-      unstable,
       ...
     }:
     let
@@ -67,8 +66,6 @@
       };
     in
     {
-      imports = [ self.homeModules.unstablePkgs ];
-
       home.file.".claude/settings.json".text = builtins.toJSON claudeSettings;
 
       home.file.".claude/rules/environment.md".text = nixEnvironmentRule;
@@ -85,8 +82,8 @@
         "${modernWebGuidance}/share/modern-web-guidance/skill";
 
       home.packages = [
-        unstable.claude-code
-        unstable.grok-build
+        pkgs.claude-code
+        pkgs.grok-build
         # Agent multiplexer; attaches to sessions on remote hosts over SSH.
         pkgs.herdr
         modernWebGuidance

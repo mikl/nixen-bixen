@@ -4,7 +4,7 @@
 { self, inputs, ... }:
 {
   flake.homeModules.linuxDesktopBasis =
-    { pkgs, lib, unstable, ... }:
+    { pkgs, lib, ... }:
     let
       # Chromium 158 picks its key backend from XDG_CURRENT_DESKTOP, so a
       # Plasma session keeps talking to KWallet unless this flag is on the
@@ -37,7 +37,6 @@
     in
     {
       imports = [
-        self.homeModules.unstablePkgs
         self.homeModules.dictionaries
         self.homeModules.ghosttyHomeConfig
         self.homeModules.linuxDesktopTypography
@@ -71,8 +70,7 @@
         wireguard-tools
 
         # Browsers.
-        # Removed from nixpkgs (unmaintained); unstable still carries it for now.
-        (withLibsecret unstable.brave-origin "brave-origin")
+        (withLibsecret pkgs.brave-origin "brave-origin")
         firefox
 
         # Communication.

@@ -4,12 +4,10 @@
     {
       config,
       pkgs,
-      unstable,
       ...
     }:
     {
       imports = [
-        self.homeModules.unstablePkgs
         self.homeModules.gitHomeConfig
       ];
 
@@ -52,7 +50,7 @@
 
       programs.devenv = {
         enable = true;
-        package = unstable.devenv;
+        package = pkgs.devenv;
         # No auto-activation hook: it spawns a nested interactive fish on its
         # own pty for every prompt inside an allowed project, and cd-ing out
         # deadlocks - the inner shell exits while fish's per-prompt terminal
