@@ -256,7 +256,6 @@
     in
     {
       imports = [
-        self.homeModules.linuxDesktopKwinThirds
         inputs.plasma-manager.homeModules.plasma-manager
       ];
 
