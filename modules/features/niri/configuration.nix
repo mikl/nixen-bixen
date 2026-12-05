@@ -32,8 +32,14 @@
 
       # The file manager. Its removable-media sidebar goes through GIO's
       # volume monitor, which is gvfs.
-      programs.thunar.enable = true;
+      programs.thunar = {
+        enable = true;
+        # Extract/compress entries in the context menu, handed to xarchiver.
+        plugins = [ pkgs.thunar-archive-plugin ];
+      };
       services.gvfs.enable = lib.mkDefault true;
+      # Thumbnails in Thunar (D-Bus thumbnailing service).
+      services.tumbler.enable = lib.mkDefault true;
 
       # programs.niri already sends the Secret portal to gnome-keyring, and
       # luksAutoLogin unlocks the login keyring from the LUKS passphrase. Noctalia
@@ -77,6 +83,14 @@
       environment.systemPackages = with pkgs; [
         kdePackages.breeze # breeze_cursors, the theme niri/home.nix asks for
         xwayland-satellite # niri spawns this on demand for X11 clients
+
+        # The archive manager behind thunar-archive-plugin, and the tools it
+        # shells out to for each format (tar and its compressors are already
+        # on every system).
+        xarchiver
+        p7zip
+        unzip
+        zip
       ];
 
       # Noctalia v5 drives external-monitor brightness over DDC/CI via ddcutil,
