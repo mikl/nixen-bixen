@@ -19,10 +19,21 @@
       ...
     }:
     {
-      # Portals stay at the module's defaults: GNOME, with Nautilus behind its
-      # file chooser. It is also the only backend that can screencast under
-      # niri.
-      programs.niri.enable = true;
+      programs.niri = {
+        enable = true;
+
+        # Nautilus would only be here to back the GNOME portal's file chooser,
+        # and it brings Apache along through gnome-user-share. Without it the
+        # niri module sends FileChooser to xdg-desktop-portal-gtk. Everything
+        # else stays on the GNOME portal, the only backend that can screencast
+        # under niri.
+        useNautilus = false;
+      };
+
+      # The file manager. Its removable-media sidebar goes through GIO's
+      # volume monitor, which is gvfs.
+      programs.thunar.enable = true;
+      services.gvfs.enable = lib.mkDefault true;
 
       # programs.niri already sends the Secret portal to gnome-keyring, and
       # luksAutoLogin unlocks the login keyring from the LUKS passphrase. Noctalia
