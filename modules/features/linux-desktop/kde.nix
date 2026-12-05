@@ -4,9 +4,8 @@
   All of these are standalone and run fine under Niri; the Plasma-session-only
   pieces live in plasma.nix.
 
-  niri/configuration.nix exists partly to serve these: it points the
-  FileChooser portal at the KDE backend and sets `qt.platformTheme = "kde"` so
-  Dolphin and Okular look and behave the way they do under Plasma.
+  niri/configuration.nix sets `qt.platformTheme = "kde"` so Dolphin and
+  Okular look and behave the way they do under Plasma.
 
   Color schemes follow the Eldritch palettes and semantic roles:
   https://github.com/eldritch-theme/eldritch

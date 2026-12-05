@@ -1,8 +1,7 @@
 /**
   Niri (scrollable-tiling Wayland compositor) as the graphical session.
 
-  This module stands on its own. It points the FileChooser portal at KDE, and
-  declares the desktop plumbing that a bare compositor does not bring along
+  This module stands on its own. It declares the desktop plumbing that a bare compositor does not bring along
   but that `services.desktopManager.plasma6` used to supply as a side effect.
 
   The login manager is a separate concern:
@@ -20,13 +19,10 @@
       ...
     }:
     {
-      programs.niri = {
-        enable = true;
-
-        # Nautilus is only pulled in to back the GNOME file-chooser portal.
-        # We point FileChooser at the KDE backend below instead.
-        useNautilus = false;
-      };
+      # Portals stay at the module's defaults: GNOME, with Nautilus behind its
+      # file chooser. It is also the only backend that can screencast under
+      # niri.
+      programs.niri.enable = true;
 
       # programs.niri already sends the Secret portal to gnome-keyring, and
       # luksAutoLogin unlocks the login keyring from the LUKS passphrase. Noctalia
@@ -54,16 +50,6 @@
         fprintAuth = false;
         # Same as "login": unlock the keyring on a password unlock.
         enableGnomeKeyring = true;
-      };
-
-      xdg.portal = {
-        extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
-
-        # `default` deliberately stays at the module's ["gnome" "gtk"]:
-        # xdg-desktop-portal-gnome is the only backend that can screencast
-        # under niri (niri implements Mutter's ScreenCast D-Bus API for it),
-        # and xdg-desktop-portal-kde's equivalent talks to KWin.
-        config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "kde";
       };
 
       # Breeze and the KDE platform theme for Qt apps outside Plasma, so
@@ -95,7 +81,7 @@
       services.power-profiles-daemon.enable = lib.mkDefault true;
       services.upower.enable = lib.mkDefault true;
 
-      # Removable media in Dolphin, and the userspace mounts behind it.
+      # Removable media in the file manager, and the userspace mounts behind it.
       services.udisks2.enable = lib.mkDefault true;
       programs.fuse.enable = lib.mkDefault true;
 
