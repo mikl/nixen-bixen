@@ -213,7 +213,6 @@
         home.packages = with pkgs; [
           noctalia
           niri # for `niri msg` outside the session
-          nautilus # the file manager; also behind the GNOME file chooser
 
           # Noctalia's brightness backend for external monitors shells out to
           # ddcutil; see hardware.i2c in the NixOS half of this feature.
@@ -502,7 +501,7 @@
               // is niri's own default, kept alongside it. Mod+E for the file
               // manager matches KDE's Meta+E.
               Mod+Ctrl+T hotkey-overlay-title="Open a Terminal" { spawn "ghostty"; }
-              Mod+Ctrl+E hotkey-overlay-title="Open Files" { spawn "nautilus"; }
+              Mod+Ctrl+E hotkey-overlay-title="Open Files" { spawn "thunar"; }
 
               // Noctalia panels. Mod+Space was fuzzel in the old config.
               Mod+Ctrl+D hotkey-overlay-title="Application Launcher" { ${
