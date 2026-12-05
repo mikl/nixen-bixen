@@ -89,6 +89,7 @@
         # on every system).
         xarchiver
         p7zip
+        unrar # unfreeRedistributable; allowUnfree is on in common/nixos.nix
         unzip
         zip
       ];
