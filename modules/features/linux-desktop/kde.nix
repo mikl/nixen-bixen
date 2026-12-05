@@ -265,67 +265,42 @@
         .${activeScheme}.green;
 
       /**
-        Oxygen with its folders recoloured to the accent, for both toolkits.
+        Breeze with the accent baked in, for both toolkits.
 
         GTK apps have nothing but hicolor without a theme on disk, and Thunar
         then draws its own low-resolution PNGs, so some theme has to be
-        installed and named. Oxygen goes up to 256px, which stays sharp at 2x.
+        installed and named. Breeze is SVG throughout, so it stays sharp at 2x.
 
-        Breeze's folders follow the accent because KDE's icon loader rewrites
-        a colour class inside each SVG at draw time. Oxygen is PNG, and GTK
-        cannot do that for either, so the tint is baked in here instead: this
-        theme holds only the recoloured folder icons and inherits Oxygen for
-        everything else.
-
-        Only the folder body is shifted, selected by Oxygen's folder blue
-        (hue ~214°), so emblems keep their own colours. Icons whose emblem is
-        itself blue (network, cloud services, public) or that are not folders
-        stay as Oxygen draws them, as do the colour-named variants.
+        Breeze's folders and other accented icons carry a
+        `.ColorScheme-Accent { color: … }` rule that KDE's icon loader
+        rewrites at draw time. GTK never does, so it would show stock Breeze
+        blue. This theme holds a copy of just those icons with the rule set
+        to the accent, and inherits Breeze for everything else. KDE apps use
+        it too, so both toolkits agree.
       */
-      iconTheme = "oxygen-eldritch";
-      oxygenEldritch =
-        pkgs.runCommand iconTheme
+      baseIconTheme = if gtkVariant.dark then "breeze-dark" else "breeze";
+      iconTheme = "${baseIconTheme}-eldritch";
+      breezeEldritch =
+        pkgs.runCommandLocal iconTheme
           {
-            nativeBuildInputs = [ pkgs.imagemagick ];
-            src = "${pkgs.kdePackages.oxygen-icons}/share/icons/oxygen";
+            src = "${pkgs.kdePackages.breeze-icons}/share/icons/${baseIconTheme}";
           }
           ''
             out_theme=$out/share/icons/${iconTheme}
             mkdir -p "$out_theme"
 
-            sed -e 's/^Name\(\[[^]]*\]\)\?=.*/Name=Oxygen Eldritch/' \
-                -e 's/^Inherits=.*/Inherits=oxygen/' \
+            sed -e 's/^Name\(\[[^]]*\]\)\?=.*/Name=Breeze Eldritch/' \
+                -e 's/^Inherits=.*/Inherits=${baseIconTheme}/' \
                 "$src/index.theme" | awk '!/^Name=/ || !seen++' > "$out_theme/index.theme"
 
-            src_hue=214
-            dst_hue=$(magick xc:'${accent}' -colorspace HSL -format '%[fx:u.r*360]' info:)
-            # -modulate's hue argument: 100 is no change, ±100 is ±180°.
-            hue_mod=$(awk -v s="$src_hue" -v d="$dst_hue" 'BEGIN { print 100 + (d - s) / 1.8 }')
-
             cd "$src"
-            find base -type f -o -type l | while read -r f; do
-              case "$f" in
-                */places/folder.png | */places/folder-*.png | */status/folder-open.png \
-                  | */places/user-home.png | */places/stock_folder.png \
-                  | */mimetypes/inode-directory.png) ;;
-                *) continue ;;
-              esac
-              case "''${f##*/}" in
-                folder-black.png | folder-blue.png | folder-brown.png | folder-cyan.png \
-                  | folder-green.png | folder-grey.png | folder-orange.png | folder-red.png \
-                  | folder-violet.png | folder-yellow.png \
-                  | folder-network.png | folder-remote.png | folder-cloud.png \
-                  | folder-dropbox.png | folder-gdrive.png | folder-onedrive.png \
-                  | folder-owncloud.png | folder-public.png | folder-publicshare.png \
-                  | folder-mail.png) continue ;;
-              esac
-
+            # Symlinked names are included: a lookup that finds the name here
+            # must get the tinted copy, not fall through to Breeze's blue one.
+            find . -name '*.svg' \( -type f -o -type l \) | while read -r f; do
+              grep -q 'ColorScheme-Accent' "$f" || continue
               mkdir -p "$out_theme/$(dirname "$f")"
-              magick "$(realpath "$f")" \
-                \( +clone -modulate 100,120,"$hue_mod" \) \
-                \( "$(realpath "$f")" -alpha off -colorspace HSL -separate -delete 2 \
-                   -fx "u[0]*360 > $src_hue - 30 && u[0]*360 < $src_hue + 30 && u[1] > 0.15 ? 1 : 0" \) \
-                -compose over -composite +repage "$out_theme/$f"
+              sed -E 's/(\.ColorScheme-Accent *\{ *color: *)#[0-9A-Fa-f]{3,8}/\1${accent}/' \
+                "$f" > "$out_theme/$f"
             done
           '';
     in
@@ -352,7 +327,7 @@
         colorScheme = if gtkVariant.dark then "dark" else "light";
         iconTheme = {
           name = iconTheme;
-          package = oxygenEldritch;
+          package = breezeEldritch;
         };
         theme = {
           name = "adw-gtk3-dark";
@@ -380,9 +355,8 @@
         kompare
         okular
 
-        # The themes oxygen-eldritch falls back to: Oxygen, and Breeze, which
-        # Oxygen itself inherits.
-        oxygen-icons
+        # What the -eldritch icon theme inherits everything but the accented
+        # icons from.
         breeze-icons
       ];
     };
