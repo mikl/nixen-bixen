@@ -7,6 +7,18 @@
       # installed by other means and home manager only writes the configuration.
       # The bat and vim syntax files ship inside the package, so they go too.
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+
+      # ANSI colours 0-7 in slot order; 8-15 are the bright set.
+      ansiNames = [
+        "black"
+        "red"
+        "green"
+        "yellow"
+        "blue"
+        "magenta"
+        "cyan"
+        "white"
+      ];
     in
     {
       programs.ghostty = {
@@ -16,7 +28,7 @@
         installBatSyntax = !isDarwin;
         installVimSyntax = !isDarwin;
         settings = {
-          theme = "Eldritch";
+          theme = "EldritchAbyss";
           background-blur = true;
           background-opacity = "1";
           font-family = "Iosevka Term Slab";
@@ -64,6 +76,26 @@
           window-decoration = false;
         };
         themes = {
+          # The darker Eldritch palette; see eldritch/_palettes.nix.
+          # No space in the name: Home Manager validates each theme file with an
+          # unquoted path, which a space splits in two.
+          EldritchAbyss =
+            let
+              t = (import ../eldritch/_palettes.nix).abyssTerminal;
+              hex = lib.removePrefix "#";
+            in
+            {
+              background = hex t.background;
+              foreground = hex t.foreground;
+              cursor-color = hex t.cursor;
+              cursor-text = hex t.cursorText;
+              selection-background = hex t.selectionBackground;
+              selection-foreground = hex t.selectionForeground;
+              palette = lib.imap0 (i: colour: "${toString i}=${colour}") (
+                map (name: t.normal.${name}) ansiNames ++ map (name: t.bright.${name}) ansiNames
+              );
+            };
+
           # Based on https://github.com/eldritch-theme/ghostty
           Eldritch = {
             background = "212337";

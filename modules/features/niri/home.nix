@@ -222,6 +222,47 @@
           playerctl
         ];
 
+        # Eldritch Abyss as a Noctalia palette. Settings → Theme lists custom
+        # palettes only once the palette source is set to Custom. Roles follow
+        # Noctalia's built-in Eldritch palette, with each Cthulhu colour
+        # swapped for its Abyss counterpart.
+        xdg.configFile."noctalia/palettes/EldritchAbyss.json".text =
+          let
+            eldritch = import ../eldritch/_palettes.nix;
+            a = eldritch.palettes.abyss;
+            t = eldritch.abyssTerminal;
+          in
+          builtins.toJSON {
+            version = 2;
+            base = "Eldritch";
+            dark = {
+              primary = a.green;
+              on_primary = a.background;
+              secondary = a.cyan;
+              on_secondary = a.background;
+              tertiary = a.purple;
+              on_tertiary = a.background;
+              error = a.red;
+              on_error = a.background;
+              surface = a.background;
+              on_surface = a.foreground;
+              surface_container = a.currentline;
+              # Muted text. The palette has nothing between foreground and
+              # comment, which is too dark to read as text; this is halfway.
+              on_surface_variant = "#94a4bf";
+              outline_variant = a.surface;
+              shadow = a.background;
+              hover = a.purple;
+              on_hover = a.background;
+              terminal = {
+                inherit (t) background foreground cursor normal bright;
+                cursor_text = t.cursorText;
+                selection_bg = t.selectionBackground;
+                selection_fg = t.selectionForeground;
+              };
+            };
+          };
+
         xdg.configFile."noctalia/config.toml".text = ''
           # Generated from modules/features/niri/home.nix — edits here are lost on
           # the next home-manager switch. Change things in Noctalia's settings
