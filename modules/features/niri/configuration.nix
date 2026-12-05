@@ -32,8 +32,30 @@
       # luksAutoLogin unlocks the login keyring from the LUKS passphrase. Noctalia
       # is a libsecret client, so its saved credentials land there too.
       #
-      # Noctalia's lock screen calls pam_authenticate against a hard-coded
-      # "login" service, so /etc/pam.d/login is the stack that must work.
+      # Noctalia's lock screen drives the fingerprint reader itself over
+      # D-Bus, and sends a typed password through PAM separately. Its PAM
+      # service is fixed at build time and defaults to "login", which has
+      # pam_fprintd at "sufficient" ahead of pam_unix. While Noctalia holds
+      # the reader, pam_fprintd fails fast; once the reader has dropped out
+      # (it gets re-enumerated on every resume, see
+      # framework-fingerprint-resume-fix), Noctalia's own session is gone and
+      # pam_fprintd sits out its 30-second wait for a finger before the
+      # password is even looked at. So build Noctalia against a service of
+      # its own that leaves fingerprints to Noctalia.
+      nixpkgs.overlays = [
+        (final: prev: {
+          noctalia = prev.noctalia.overrideAttrs (old: {
+            mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dpam_service=noctalia-lock" ];
+          });
+        })
+      ];
+
+      security.pam.services.noctalia-lock = {
+        fprintAuth = false;
+        # Same as "login": unlock the keyring on a password unlock.
+        enableGnomeKeyring = true;
+      };
+
       xdg.portal = {
         extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
 
