@@ -119,6 +119,9 @@
       '';
 
       home.packages = with pkgs; [
+        # Matrix client for the WhatsApp and Messenger bridges on Helios.
+        fractal
+
         # Apple Studio Display brightness control.
         asdbctl
       ];
