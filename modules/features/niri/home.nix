@@ -242,6 +242,40 @@
           # with an Apple Studio Display, which answers a proprietary HID
           # protocol rather than DDC — that is what asdbctl is for.)
           enable_ddcutil = true
+
+          [plugins]
+          # Marskal's bar widget and agenda panel. The path is the catalog
+          # in the Marskal checkout (clients/noctalia); Noctalia reads it
+          # in place. The rest of the bar lives in settings.toml, which is
+          # merged over this file. `start` is not set there, so this list
+          # is the whole left side: Marskal, then the default three.
+          enabled = ["marskal/tasks"]
+
+          # Naming a source list replaces the built-in ones, so the two
+          # that ship with Noctalia stay here beside the Marskal checkout.
+          [[plugins.source]]
+          name = "official"
+          kind = "git"
+          location = "https://github.com/noctalia-dev/official-plugins"
+          enabled = true
+
+          [[plugins.source]]
+          name = "community"
+          kind = "git"
+          location = "https://github.com/noctalia-dev/community-plugins"
+          enabled = true
+
+          [[plugins.source]]
+          name = "marskal"
+          kind = "path"
+          location = "~/Projects/HD/marskal/clients/noctalia"
+          enabled = true
+
+          [bar.default]
+          start = ["marskal", "launcher", "wallpaper", "workspaces"]
+
+          [widget.marskal]
+          type = "marskal/tasks:agenda"
         '';
 
         xdg.configFile."niri/config.kdl".text = ''
