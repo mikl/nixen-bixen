@@ -79,14 +79,18 @@
       # Use NetworkManager for WiFi and Ethernet.
       networking.networkmanager.enable = true;
 
-      # The Plasma *desktop* is gone from this host; Niri is the only session
-      # (see modules/features/niri). The login manager is a separate module and
+      # The Plasma *desktop* is gone from this host; Hyprland and niri are the
+      # sessions (see modules/features). The login manager is a separate module and
       # stays, because modules/features/luks-auto-login hangs off its
       # `plasmalogin-autologin` PAM stack: greetd would autologin without ever
       # running pam_authenticate, so pam_systemd_loadkey and pam_gnome_keyring —
       # both auth-phase modules — would never fire and the keyring would stay
       # locked.
       services.displayManager.plasma-login-manager.enable = true;
+
+      # Hyprland rather than niri, for its colour management on the P3
+      # externals (see modules/features/hyprland). Autologin lands here too.
+      services.displayManager.defaultSession = "hyprland";
 
       # Log straight in after the LUKS passphrase; see the luksAutoLogin module.
       services.displayManager.autoLogin = {
