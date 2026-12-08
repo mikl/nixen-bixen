@@ -230,7 +230,21 @@
                       offset = "0 5",
                       color = 0x77000000,
                   },
-                  blur = { enabled = false },
+                  -- Blur behind Noctalia's bar and panels only (the layer
+                  -- rules below); windows opt out with no_blur, since
+                  -- re-blurring a translucent window across the 6K panel
+                  -- every frame is what the integrated GPU cannot afford.
+                  -- xray blurs only the wallpaper behind the bar, which
+                  -- Hyprland renders once and caches.
+                  blur = {
+                      enabled = true,
+                      size = 8,
+                      passes = 2,
+                      new_optimizations = true,
+                      xray = true,
+                      special = false,
+                      popups = false,
+                  },
               },
 
               scrolling = {
@@ -289,12 +303,18 @@
                   non_shader_cm = 1,
               },
 
+              -- Switching workspace puts an open scratchpad away.
+              binds = { hide_special_on_workspace_change = true },
+
               misc = {
                   -- Launching a single-instance app that is already running
                   -- (1Password, say) makes the running copy ask to be
                   -- activated. Hyprland ignores that by default and only
                   -- marks the window urgent; niri focuses it.
                   focus_on_activate = true,
+                  -- A scratchpad closes with its last window rather than
+                  -- leaving an empty overlay on screen.
+                  close_special_on_empty = true,
                   force_default_wallpaper = 0,
                   disable_hyprland_logo = true,
               },
@@ -366,7 +386,7 @@
 
           -- Credentials, mail and chat are blacked out in screencasts.
           rule("no-screencast", {
-              "(?i)1password", "(?i)(org\\.kde\\.)?kwalletmanager.*",
+              "(?i)(com\\.onepassword\\.)?(1|one)password", "(?i)(org\\.kde\\.)?kwalletmanager.*",
               "(?i)org\\.keepassxc\\.KeePassXC", "(?i)org\\.gnome\\.World\\.Secrets",
               "(?i)thunderbird", "(?i)proton-mail", "(?i)ch\\.proton\\.bridge-gui",
               "(?i)signal", "(?i)(org\\.zulip\\.)?zulip", "(?i)(com\\.rtosta\\.)?zapzap",
@@ -378,6 +398,37 @@
               match = { class = "(?i)(.*firefox|zen.*)", title = "Picture-in-Picture" },
               float = true,
           })
+
+          -- Scratchpads: apps that belong to no workspace, reached by
+          -- Super+Tab, the launcher or the tray. Each window opens hidden
+          -- on its own special workspace, which slides in over the current
+          -- one when the window is focused or its key toggles it. A floating,
+          -- centred window suits an overlay better than a scrolling column.
+          -- 1Password's Quick Access popup is left alone, so it still
+          -- appears where it is summoned.
+          local function scratchpad(name, match)
+              hl.window_rule({
+                  name = "scratch-" .. name, match = match,
+                  workspace = "special:" .. name .. " silent",
+                  float = true, center = true, size = "monitor_w*0.5 monitor_h*0.7",
+              })
+          end
+          scratchpad("1password", {
+              class = "(?i)(com\\.onepassword\\.)?(1|one)password",
+              title = "negative:Quick Access.*",
+          })
+          scratchpad("sidra", { class = "(?i)sidra" })
+
+          -- Anything fullscreen keeps the screen awake: Jellyfin, video in a
+          -- browser, games. Noctalia's idle timer honours the inhibitor.
+          hl.window_rule({ name = "idle-fullscreen", match = { class = ".*" }, idle_inhibit = "fullscreen" })
+
+          -- Blur is for Noctalia's surfaces, not windows. ignore_alpha keeps
+          -- it out of their transparent shadow margins, which would
+          -- otherwise show as a blurred rectangle around each panel.
+          hl.window_rule({ name = "no-window-blur", match = { class = ".*" }, no_blur = true })
+          hl.layer_rule({ name = "noctalia-blur", match = { namespace = "noctalia-.*" }, blur = true, ignore_alpha = 0.5 })
+          hl.layer_rule({ name = "noctalia-wallpaper-noblur", match = { namespace = "noctalia-wallpaper" }, blur = false })
 
           ---------------------------------------------------------------
           -- Key bindings (niri's, as far as they translate)
@@ -429,6 +480,8 @@
             ]
           }))
           bind("SUPER + Tab", exec(${msg [ "window-switcher" ]}))
+          bind("SUPER + P", hl.dsp.workspace.toggle_special("1password"))
+          bind("SUPER + M", hl.dsp.workspace.toggle_special("sidra"))
           bind("SUPER + SHIFT + comma", exec(${msg [ "settings-toggle" ]}))
           bind("SUPER + CTRL + B", exec(${msg [ "bar-toggle" ]}))
           bind("SUPER + SHIFT + A", exec(${msg [ "caffeine-toggle" ]}))
