@@ -136,6 +136,11 @@
         The panel runs at 5/3 rather than niri's 1.7: Hyprland wants a scale
         that divides the mode into whole logical pixels, and 1.7 does not
         (2880 / 1.7 = 1694.1). 5/3 gives 1728x1152, hence -1728.
+
+        The panel's own primaries are a little wider than sRGB (greens most
+        of all), so it takes them from its EDID rather than the sRGB default.
+        It runs VRR all the time (30–120 Hz), letting an idle desktop drop its
+        refresh rate to save power. Its link only takes 8 bpc, so no bitdepth.
       */
       local.hyprland.monitors = ''
         hl.monitor({
@@ -151,6 +156,7 @@
         hl.monitor({
             output = "eDP-1",
             mode = "2880x1920@120", scale = 1.666667, position = "-1728x0",
+            vrr = 1, cm = "edid",
         })
       '';
 
