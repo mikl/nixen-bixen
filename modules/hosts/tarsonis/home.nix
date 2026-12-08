@@ -123,8 +123,10 @@
         The same screens for the Hyprland session. Unlike niri, Hyprland can
         be told each panel's colour primaries (`cm`), so sRGB content is
         mapped into the wide gamut instead of being stretched across it.
-        Both externals are P3 panels: the Studio Display uses Apple's Display
-        P3, and the ProArt's EDID primaries match DCI-P3.
+        Both externals are P3 panels with a D65 white point, which is Display
+        P3 (`dp3`). The ProArt's EDID primaries are DCI-P3's, but its white
+        point is D65 rather than DCI's greenish one, so `dcip3` would tint
+        everything.
 
         Externals are matched by description (`hyprctl monitors` shows it), so
         they keep their rule in either USB-C port. The ghost tile of the
@@ -143,7 +145,7 @@
         hl.monitor({
             output = "desc:ASUSTek COMPUTER INC PA32QCV TALMSB011930",
             mode = "6016x3384@60", scale = 2, position = "0x0",
-            bitdepth = 10, cm = "dcip3",
+            bitdepth = 10, cm = "dp3",
         })
         hl.monitor({
             output = "eDP-1",
