@@ -128,6 +128,13 @@
           hl.env("XCURSOR_SIZE", "48")
 
           hl.on("hyprland.start", function()
+              -- Run ~/.config/autostart and /etc/xdg/autostart (1Password,
+              -- Proton Mail Bridge and the rest). niri.service pulls this
+              -- target in itself; Hyprland only brings up
+              -- graphical-session.target, so it has to be asked for. The
+              -- session environment is already in the systemd user manager
+              -- by this point.
+              hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
               hl.exec_cmd(noctalia)
               hl.exec_cmd("${lib.getExe xwaylandDpi}")
               hl.exec_cmd("hyprctl setcursor breeze_cursors 48")
