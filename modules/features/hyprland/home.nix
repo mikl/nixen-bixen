@@ -438,6 +438,26 @@
           hl.on("window.active", show_scratchpad)
           hl.on("window.urgent", show_scratchpad)
 
+          -- A click beside a scratchpad's window puts it away. Such a click
+          -- does nothing otherwise (the special workspace keeps it from
+          -- reaching the windows underneath), so the bind can let every
+          -- click through and act only on the ones that miss.
+          hl.bind("mouse:272", function()
+              local mon = hl.get_monitor_at_cursor()
+              local shown = mon and hl.get_active_special_workspace(mon)
+              local name = shown and scratchpads[shown.name]
+              if not name then return end
+              local c = hl.get_cursor_pos()
+              for _, w in ipairs(hl.get_windows()) do
+                  if w.workspace and w.workspace.name == shown.name
+                      and c.x >= w.at.x and c.x < w.at.x + w.size.x
+                      and c.y >= w.at.y and c.y < w.at.y + w.size.y then
+                      return
+                  end
+              end
+              hl.dispatch(hl.dsp.workspace.toggle_special(name))
+          end, { non_consuming = true })
+
           -- The scratchpad's key toggles it, or launches the app when it has
           -- no window open (1Password in the tray hands its window back on
           -- a second launch, and the open hook then shows it).
