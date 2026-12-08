@@ -527,8 +527,24 @@
           -- niri's tabbed column; the nearest Hyprland has is a group.
           bind("SUPER + CTRL + W", hl.dsp.group.toggle())
 
-          bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
-          bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+          local mouse_binds = {
+              hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true }),
+              hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true }),
+          }
+
+          -- Noctalia's Mod+Tab switcher stays up only while Super is held,
+          -- so clicking a window in it is a Super+click, which the drag bind
+          -- above would take before the switcher sees it. Stand the mouse
+          -- binds down for as long as the switcher is mapped.
+          local function set_mouse_binds(enabled)
+              return function(layer)
+                  if layer.namespace == "noctalia-window-switcher" then
+                      for _, b in ipairs(mouse_binds) do b:set_enabled(enabled) end
+                  end
+              end
+          end
+          hl.on("layer.opened", set_mouse_binds(false))
+          hl.on("layer.closed", set_mouse_binds(true))
 
           -- Screenshots through Noctalia, as under niri.
           bind("SUPER + SHIFT + 3", exec(${msg [ "screenshot-fullscreen" ]}))
