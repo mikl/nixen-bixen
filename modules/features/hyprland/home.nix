@@ -290,6 +290,11 @@
               },
 
               misc = {
+                  -- Launching a single-instance app that is already running
+                  -- (1Password, say) makes the running copy ask to be
+                  -- activated. Hyprland ignores that by default and only
+                  -- marks the window urgent; niri focuses it.
+                  focus_on_activate = true,
                   force_default_wallpaper = 0,
                   disable_hyprland_logo = true,
               },
