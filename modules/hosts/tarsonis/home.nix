@@ -22,6 +22,7 @@
         self.homeModules.localdevHomeManager
         self.homeModules.neoVimNVF
         self.homeModules.niriHomeManager
+        self.homeModules.studioDisplayBrightness
       ];
 
       /**
@@ -161,11 +162,6 @@
         hl.window_rule({ name = "brave-origin", match = { class = "(?i)brave-origin" }, monitor = "eDP-1", scrolling_width = 1.0 })
         hl.window_rule({ name = "jellyfin-panel", match = { class = "(?i)org\\.jellyfin\\.JellyfinDesktop" }, monitor = "eDP-1" })
       '';
-
-      home.packages = with pkgs; [
-        # Apple Studio Display brightness control.
-        asdbctl
-      ];
 
       # KWallet no longer owns the secret service. The PAM half of that lives
       # in the luksAutoLogin module; this keeps KDE apps from opening the
