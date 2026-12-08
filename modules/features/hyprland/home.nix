@@ -400,13 +400,20 @@
           })
 
           -- Scratchpads: apps that belong to no workspace, reached by
-          -- Super+Tab, the launcher or the tray. Each window opens hidden
-          -- on its own special workspace, which slides in over the current
-          -- one when the window is focused or its key toggles it. A floating,
-          -- centred window suits an overlay better than a scrolling column.
-          -- 1Password's Quick Access popup is left alone, so it still
-          -- appears where it is summoned.
+          -- Super+Tab, the launcher, the tray or their own key. Each gets a
+          -- special workspace that slides in over the current one. A
+          -- floating, centred window suits an overlay better than a
+          -- scrolling column. 1Password's Quick Access popup is left alone,
+          -- so it still appears where it is summoned.
+          --
+          -- The rule files windows away silently, and the hooks below then
+          -- bring the scratchpad forward whenever one of its windows opens,
+          -- takes focus or asks for attention, so a 1Password authorisation
+          -- prompt shows up by itself rather than waiting behind a hidden
+          -- overlay.
+          local scratchpads = {}
           local function scratchpad(name, match)
+              scratchpads["special:" .. name] = name
               hl.window_rule({
                   name = "scratch-" .. name, match = match,
                   workspace = "special:" .. name .. " silent",
@@ -418,6 +425,33 @@
               title = "negative:Quick Access.*",
           })
           scratchpad("sidra", { class = "(?i)sidra" })
+
+          local function show_scratchpad(w)
+              local ws = w and w.workspace
+              local name = ws and scratchpads[ws.name]
+              if not name then return end
+              local shown = hl.get_active_special_workspace()
+              if shown and shown.name == ws.name then return end
+              hl.dispatch(hl.dsp.workspace.toggle_special(name))
+          end
+          hl.on("window.open", show_scratchpad)
+          hl.on("window.active", show_scratchpad)
+          hl.on("window.urgent", show_scratchpad)
+
+          -- The scratchpad's key toggles it, or launches the app when it has
+          -- no window open (1Password in the tray hands its window back on
+          -- a second launch, and the open hook then shows it).
+          local function summon(name, cmd)
+              return function()
+                  for _, w in ipairs(hl.get_windows()) do
+                      if w.workspace and w.workspace.name == "special:" .. name then
+                          hl.dispatch(hl.dsp.workspace.toggle_special(name))
+                          return
+                      end
+                  end
+                  hl.dispatch(hl.dsp.exec_cmd(cmd))
+              end
+          end
 
           -- Anything fullscreen keeps the screen awake: Jellyfin, video in a
           -- browser, games. Noctalia's idle timer honours the inhibitor.
@@ -480,8 +514,8 @@
             ]
           }))
           bind("SUPER + Tab", exec(${msg [ "window-switcher" ]}))
-          bind("SUPER + P", hl.dsp.workspace.toggle_special("1password"))
-          bind("SUPER + M", hl.dsp.workspace.toggle_special("sidra"))
+          bind("SUPER + P", summon("1password", "1password"))
+          bind("SUPER + M", summon("sidra", "sidra"))
           bind("SUPER + SHIFT + comma", exec(${msg [ "settings-toggle" ]}))
           bind("SUPER + CTRL + B", exec(${msg [ "bar-toggle" ]}))
           bind("SUPER + SHIFT + A", exec(${msg [ "caffeine-toggle" ]}))
