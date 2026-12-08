@@ -22,6 +22,7 @@
         self.nixosModules.en_DA_locale
         self.nixosModules.ergodoxResumeFix
         self.nixosModules.frameworkFingerprintResumeFix
+        self.nixosModules.hyprlandConfiguration
         self.nixosModules.keyboard
         self.nixosModules.keydConfiguration
         self.nixosModules.localdev

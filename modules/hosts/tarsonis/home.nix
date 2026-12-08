@@ -13,6 +13,7 @@
         self.homeModules.browsersZen
         self.homeModules.common
         self.homeModules.devAiHomeManager
+        self.homeModules.hyprlandHomeManager
         self.homeModules.linuxDesktopBasis
         self.homeModules.linuxDesktopDevelop
         self.homeModules.linuxDesktopEmailClient
@@ -116,6 +117,47 @@
             match app-id=r#"(?i)^org\.jellyfin\.JellyfinDesktop$"#
             open-on-output "BOE NE135A1M-NY1 Unknown"
         }
+      '';
+
+      /**
+        The same screens for the Hyprland session. Unlike niri, Hyprland can
+        be told each panel's colour primaries (`cm`), so sRGB content is
+        mapped into the wide gamut instead of being stretched across it.
+        Both externals are P3 panels: the Studio Display uses Apple's Display
+        P3, and the ProArt's EDID primaries match DCI-P3.
+
+        Externals are matched by description (`hyprctl monitors` shows it), so
+        they keep their rule in either USB-C port. The ghost tile of the
+        Studio Display is switched off by the Hyprland feature.
+
+        The panel runs at 5/3 rather than niri's 1.7: Hyprland wants a scale
+        that divides the mode into whole logical pixels, and 1.7 does not
+        (2880 / 1.7 = 1694.1). 5/3 gives 1728x1152, hence -1728.
+      */
+      local.hyprland.monitors = ''
+        hl.monitor({
+            output = "desc:Apple Computer Inc StudioDisplay 0x2D5687B6",
+            mode = "5120x2880@60", scale = 2, position = "0x0",
+            bitdepth = 10, cm = "dp3",
+        })
+        hl.monitor({
+            output = "desc:ASUSTek COMPUTER INC PA32QCV TALMSB011930",
+            mode = "6016x3384@60", scale = 2, position = "0x0",
+            bitdepth = 10, cm = "dcip3",
+        })
+        hl.monitor({
+            output = "eDP-1",
+            mode = "2880x1920@120", scale = 1.666667, position = "-1728x0",
+        })
+      '';
+
+      local.hyprland.extraConfig = ''
+        -- niri's touchpad accel-speed 0.2, on the Framework touchpad only.
+        hl.device({ name = "pixa3854:00-093a:0274-touchpad", sensitivity = 0.2 })
+
+        -- Brave Origin and Jellyfin on the laptop panel; see local.niri.extraConfig.
+        hl.window_rule({ name = "brave-origin", match = { class = "(?i)brave-origin" }, monitor = "eDP-1", scrolling_width = 1.0 })
+        hl.window_rule({ name = "jellyfin-panel", match = { class = "(?i)org\\.jellyfin\\.JellyfinDesktop" }, monitor = "eDP-1" })
       '';
 
       home.packages = with pkgs; [

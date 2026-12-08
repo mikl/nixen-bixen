@@ -1,0 +1,510 @@
+/**
+  Hyprland config that mirrors the niri setup: a scrolling layout of columns,
+  workspaces stacked vertically, Noctalia as the shell, and the same window
+  placement and key bindings wherever Hyprland has an equivalent.
+
+  Hyprland 0.57 is configured in Lua (~/.config/hypr/hyprland.lua). The API
+  is described by the stubs at share/hypr/stubs/hl.meta.lua in the package.
+
+  What does not carry over from niri:
+  - The overview (Mod+Ctrl+O) and the hotkey overlay: Hyprland has neither.
+  - Reordering workspaces (Mod+Shift+U/I) and first/last column (Mod+Home/
+    End): no dispatcher for them.
+  - Blocking windows from screenshots: Hyprland's no_screen_share only covers
+    screencasts. Password managers are therefore blanked in screencasts but
+    can still be screenshotted.
+  - Mod+Escape (inhibit-shortcuts toggle) and Mod+Shift+V (switch between
+    floating and tiling): no equivalent dispatcher.
+*/
+{ ... }:
+{
+  flake.homeModules.hyprlandHomeManager =
+    {
+      pkgs,
+      lib,
+      config,
+      osConfig ? null,
+      ...
+    }:
+    let
+      noctaliaBin = lib.getExe pkgs.noctalia;
+
+      # A Lua string literal running `noctalia msg <args>`.
+      msg = args: ''"${noctaliaBin} msg ${lib.concatStringsSep " " args}"'';
+
+      # Same workspaces as niri, in the same order. Hyprland has no named
+      # workspaces that also take part in relative navigation (named ones get
+      # negative IDs), so these are workspaces 1–4 carrying a default name.
+      # Mod+1..4 and Mod+U/I then behave as they do under niri.
+      workspaceNames = [
+        "udforskning"
+        "kodning"
+        "officin"
+        "snak"
+      ];
+
+      # The keymap comes from services.xserver.xkb, like niri reads it from
+      # locale1. Hyprland does not consult locale1, so it is passed in here.
+      xkb =
+        if osConfig != null then
+          osConfig.services.xserver.xkb
+        else
+          {
+            layout = "us";
+            variant = "";
+            model = "";
+            options = "";
+          };
+
+      # See xwaylandDpi in the niri feature. Hyprland's XWayland is drawn at
+      # scale 1 here too (force_zero_scaling below), so X11 apps need the same
+      # hint to scale themselves.
+      xwaylandDpi = pkgs.writeShellApplication {
+        name = "hyprland-xwayland-dpi";
+        runtimeInputs = [
+          pkgs.xrdb
+          pkgs.coreutils
+        ];
+        text = ''
+          for _ in $(seq 30); do
+              if printf 'Xft.dpi: 192\n' | xrdb -merge 2>/dev/null; then
+                  exit 0
+              fi
+              sleep 1
+          done
+          echo "hyprland-xwayland-dpi: no X server on ''${DISPLAY:-unset}" >&2
+          exit 1
+        '';
+      };
+
+      luaList = xs: "{ " + lib.concatMapStringsSep ", " (x: ''"${x}"'') xs + " }";
+    in
+    {
+      options.local.hyprland.monitors = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+        example = ''
+          hl.monitor({ output = "eDP-1", mode = "preferred", scale = 2 })
+        '';
+        description = ''
+          Host-specific hl.monitor() calls, spliced into hyprland.lua. The
+          Hyprland counterpart of local.niri.outputs.
+        '';
+      };
+
+      options.local.hyprland.extraConfig = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+        description = ''
+          Host-specific Lua appended to hyprland.lua, for rules that name an
+          output. The Hyprland counterpart of local.niri.extraConfig.
+        '';
+      };
+
+      config = {
+        home.packages = [ pkgs.hyprland ]; # hyprctl outside the session
+
+        xdg.configFile."hypr/hyprland.lua".text = ''
+          -- Generated from modules/features/hyprland/home.nix. Edits here are
+          -- lost on the next home-manager switch.
+
+          local noctalia = "${noctaliaBin}"
+          local workspaces = ${luaList workspaceNames}
+
+          ---------------------------------------------------------------
+          -- Monitors
+          ---------------------------------------------------------------
+
+          -- Fallback for anything the host does not name.
+          hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+          ${config.local.hyprland.monitors}
+
+          ---------------------------------------------------------------
+          -- Environment and autostart
+          ---------------------------------------------------------------
+
+          hl.env("XCURSOR_THEME", "breeze_cursors")
+          hl.env("XCURSOR_SIZE", "48")
+
+          hl.on("hyprland.start", function()
+              hl.exec_cmd(noctalia)
+              hl.exec_cmd("${lib.getExe xwaylandDpi}")
+              hl.exec_cmd("hyprctl setcursor breeze_cursors 48")
+          end)
+
+          ---------------------------------------------------------------
+          -- Workspaces
+          ---------------------------------------------------------------
+
+          for i, name in ipairs(workspaces) do
+              hl.workspace_rule({ workspace = tostring(i), default_name = name, persistent = true })
+          end
+
+          -- Counterpart of niri-arrange-displays: keep the named workspaces
+          -- on the main (external) screen, whichever one is attached, and
+          -- switch off the dead second tile of the Studio Display.
+          local function is_internal(m)
+              return m.name:match("^eDP%-") or m.name:match("^LVDS") or m.name:match("^DSI%-")
+          end
+
+          -- A tiled display (the 5K Studio Display) shows up as two
+          -- connectors with identical descriptions. Keep the first, disable
+          -- the rest, but never the last screen standing.
+          local function prune_ghosts()
+              local seen, enabled = {}, 0
+              for _, m in ipairs(hl.get_monitors()) do
+                  if m.enabled then enabled = enabled + 1 end
+              end
+              for _, m in ipairs(hl.get_monitors()) do
+                  if m.enabled and not is_internal(m) then
+                      if seen[m.description] and enabled > 1 then
+                          hl.monitor({ output = m.name, disabled = true })
+                          enabled = enabled - 1
+                      else
+                          seen[m.description] = true
+                      end
+                  end
+              end
+          end
+
+          local function place_workspaces()
+              local main
+              for _, m in ipairs(hl.get_monitors()) do
+                  if m.enabled and not is_internal(m) then
+                      main = m
+                      break
+                  end
+              end
+              if not main then return end
+
+              for i = 1, #workspaces do
+                  local ws = hl.get_workspace(i)
+                  if ws and ws.monitor and ws.monitor.name ~= main.name then
+                      hl.dispatch(hl.dsp.workspace.move({ workspace = i, monitor = main.name }))
+                  end
+              end
+          end
+
+          local function arrange_displays()
+              prune_ghosts()
+              place_workspaces()
+          end
+
+          hl.on("hyprland.start", arrange_displays)
+          hl.on("monitor.added", arrange_displays)
+          hl.on("monitor.removed", place_workspaces)
+
+          ---------------------------------------------------------------
+          -- Look and layout
+          ---------------------------------------------------------------
+
+          hl.config({
+              general = {
+                  -- niri's `gaps 12` is the space between two windows and
+                  -- between a window and the screen edge alike.
+                  gaps_in = 6,
+                  gaps_out = 12,
+                  border_size = 2,
+                  col = {
+                      active_border = "rgb(3daee9)",
+                      inactive_border = "rgb(4d4d4d)",
+                  },
+                  layout = "scrolling",
+              },
+
+              decoration = {
+                  -- Matches Noctalia's background_radius.
+                  rounding = 12,
+                  shadow = {
+                      enabled = true,
+                      range = 30,
+                      render_power = 2,
+                      offset = "0 5",
+                      color = 0x77000000,
+                  },
+                  blur = { enabled = false },
+              },
+
+              scrolling = {
+                  column_width = 0.5,
+                  explicit_column_widths = "0.33333, 0.5, 0.66667, 1.0",
+                  -- niri's center-focused-column "never": scroll only as
+                  -- far as needed to bring the column into view.
+                  focus_fit_method = 1,
+                  fullscreen_on_one_column = false,
+                  wrap_focus = false,
+                  wrap_swapcol = false,
+                  direction = "right",
+              },
+
+              input = {
+                  kb_layout = "${xkb.layout}",
+                  kb_variant = "${xkb.variant}",
+                  kb_model = "${xkb.model}",
+                  kb_options = "${xkb.options}",
+                  numlock_by_default = true,
+                  follow_mouse = 1,
+                  touchpad = {
+                      natural_scroll = true,
+                      tap_to_click = true,
+                      tap_button_map = "lrm",
+                      clickfinger_behavior = true,
+                      drag_lock = 1,
+                      disable_while_typing = true,
+                  },
+              },
+
+              xwayland = {
+                  force_zero_scaling = true,
+              },
+
+              misc = {
+                  force_default_wallpaper = 0,
+                  disable_hyprland_logo = true,
+              },
+          })
+
+          -- Workspaces slide vertically, as they sit in niri.
+          hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+          hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidevert" })
+          hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "easeOutQuint" })
+
+          ---------------------------------------------------------------
+          -- Window rules (translated from the niri feature)
+          ---------------------------------------------------------------
+
+          -- Hyprland matches regexes against the whole string, so prefix
+          -- matches from the niri rules gain a trailing .*.
+          local function rule(name, classes, effects)
+              for i, class in ipairs(classes) do
+                  local spec = { name = name .. "-" .. i, match = { class = class } }
+                  for k, v in pairs(effects) do spec[k] = v end
+                  hl.window_rule(spec)
+              end
+          end
+
+          rule("browsers", {
+              "(?i)zen.*", "(?i)vivaldi.*", "(?i)chromium(-browser)?",
+          }, { workspace = "1 silent" })
+
+          rule("coding", {
+              "(?i)firefox", "(?i)dev\\.zed\\.zed", "(?i)jetbrains-phpstorm",
+              "(?i)com\\.mitchellh\\.ghostty",
+          }, { workspace = "2 silent" })
+
+          -- Two-thirds wide, and not maximized on request (see the niri
+          -- feature for why Ghostty and the browsers ask).
+          rule("wide", {
+              "(?i)com\\.mitchellh\\.ghostty", "(?i)zen.*", "(?i)vivaldi.*",
+              "(?i)chromium(-browser)?", "(?i)firefox",
+          }, { scrolling_width = 0.66667, suppress_event = "maximize" })
+
+          rule("jellyfin", { "(?i)org\\.jellyfin\\.JellyfinDesktop" }, { fullscreen = true })
+
+          -- Work communication on "officin", private chat on "snak".
+          rule("officin", {
+              "(?i)(org\\.zulip\\.)?zulip",
+              "FFPWA-04334C99A477587D3281AF14B9", -- Gmail
+              "FFPWA-03FC2FDD27CF6643318BDF96EE", -- Google Calendar
+          }, { workspace = "3 silent" })
+
+          rule("thunderbird", { "(?i)thunderbird" }, { workspace = "3 silent", scrolling_width = 1.0 })
+
+          rule("snak", {
+              "(?i)signal", "(?i)(com\\.rtosta\\.)?zapzap", "(?i)proton-mail",
+              "FFPWA-00A03CA47A3AD2E5D322D9B008", -- Messenger
+          }, { workspace = "4 silent" })
+
+          -- Credentials, mail and chat are blacked out in screencasts.
+          rule("no-screencast", {
+              "(?i)1password", "(?i)(org\\.kde\\.)?kwalletmanager.*",
+              "(?i)org\\.keepassxc\\.KeePassXC", "(?i)org\\.gnome\\.World\\.Secrets",
+              "(?i)thunderbird", "(?i)proton-mail", "(?i)ch\\.proton\\.bridge-gui",
+              "(?i)signal", "(?i)(org\\.zulip\\.)?zulip", "(?i)(com\\.rtosta\\.)?zapzap",
+              "FFPWA-04334C99A477587D3281AF14B9", "FFPWA-00A03CA47A3AD2E5D322D9B008",
+          }, { no_screen_share = true })
+
+          hl.window_rule({
+              name = "pip",
+              match = { class = "(?i)(.*firefox|zen.*)", title = "Picture-in-Picture" },
+              float = true,
+          })
+
+          ---------------------------------------------------------------
+          -- Key bindings (niri's, as far as they translate)
+          ---------------------------------------------------------------
+
+          local function bind(keys, dsp, opts) hl.bind(keys, dsp, opts) end
+          local function exec(cmd) return hl.dsp.exec_cmd(cmd) end
+          local media = { locked = true, repeating = true }
+
+          -- Programs and Noctalia panels.
+          bind("SUPER + CTRL + T", exec("ghostty"))
+          bind("SUPER + CTRL + E", exec("luciole"))
+          bind("SUPER + CTRL + D", exec(${
+            msg [
+              "panel-toggle"
+              "launcher"
+            ]
+          }))
+          bind("SUPER + space", exec(${
+            msg [
+              "panel-toggle"
+              "launcher"
+            ]
+          }))
+          bind("SUPER + ALT + V", exec(${
+            msg [
+              "panel-toggle"
+              "clipboard"
+            ]
+          }))
+          bind("SUPER + CTRL + A", exec(${
+            msg [
+              "panel-toggle"
+              "control-center"
+              "home"
+            ]
+          }))
+          bind("SUPER + CTRL + N", exec(${
+            msg [
+              "panel-toggle"
+              "control-center"
+              "notifications"
+            ]
+          }))
+          bind("SUPER + CTRL + SHIFT + W", exec(${
+            msg [
+              "panel-toggle"
+              "wallpaper"
+            ]
+          }))
+          bind("SUPER + Tab", exec(${msg [ "window-switcher" ]}))
+          bind("SUPER + SHIFT + comma", exec(${msg [ "settings-toggle" ]}))
+          bind("SUPER + CTRL + B", exec(${msg [ "bar-toggle" ]}))
+          bind("SUPER + SHIFT + A", exec(${msg [ "caffeine-toggle" ]}))
+
+          -- Session.
+          bind("SUPER + CTRL + Q", exec(${
+            msg [
+              "session"
+              "lock"
+            ]
+          }))
+          bind("SUPER + ALT + L", exec(${
+            msg [
+              "session"
+              "lock"
+            ]
+          }))
+          bind("CTRL + ALT + Delete", hl.dsp.exit())
+          bind("SUPER + SHIFT + E", hl.dsp.exit())
+
+          -- Volume, brightness, media.
+          bind("XF86AudioRaiseVolume", exec(${msg [ "volume-up" ]}), media)
+          bind("XF86AudioLowerVolume", exec(${msg [ "volume-down" ]}), media)
+          bind("XF86AudioMute", exec(${msg [ "volume-mute" ]}), { locked = true })
+          bind("XF86AudioMicMute", exec(${msg [ "mic-mute" ]}), { locked = true })
+          bind("XF86MonBrightnessUp", exec(${msg [ "brightness-up" ]}), media)
+          bind("XF86MonBrightnessDown", exec(${msg [ "brightness-down" ]}), media)
+          bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true })
+          bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
+          bind("XF86AudioNext", exec("playerctl next"), { locked = true })
+
+          bind("SUPER + Q", hl.dsp.window.close())
+
+          -- Focus and move: left/right between columns, up/down within one.
+          for _, k in ipairs({ { "left", "h" }, { "right", "l" } }) do
+              local dir = k[1]
+              local short = dir == "left" and "l" or "r"
+              for _, key in ipairs({ k[1], k[2] }) do
+                  bind("SUPER + " .. key, hl.dsp.focus({ direction = dir }))
+                  bind("SUPER + CTRL + " .. key, hl.dsp.layout("swapcol " .. short))
+                  bind("SUPER + SHIFT + " .. key, hl.dsp.focus({ monitor = short }))
+              end
+              bind("SUPER + SHIFT + CTRL + " .. k[1], hl.dsp.window.move({ monitor = short }))
+          end
+          for _, k in ipairs({ { "up", "k", "u" }, { "down", "j", "d" } }) do
+              for _, key in ipairs({ k[1], k[2] }) do
+                  bind("SUPER + " .. key, hl.dsp.focus({ direction = k[1] }))
+                  bind("SUPER + CTRL + " .. key, hl.dsp.window.move({ direction = k[1] }))
+                  bind("SUPER + SHIFT + " .. key, hl.dsp.focus({ monitor = k[3] }))
+              end
+              bind("SUPER + SHIFT + CTRL + " .. k[1], hl.dsp.window.move({ monitor = k[3] }))
+          end
+
+          -- Workspaces, stacked vertically. r+1 is the next workspace on this
+          -- monitor, empty or not, so going down past the last one opens an
+          -- empty workspace, as in niri.
+          for _, key in ipairs({ "Page_Down", "U" }) do
+              bind("SUPER + " .. key, hl.dsp.focus({ workspace = "r+1" }))
+              bind("SUPER + CTRL + " .. key, hl.dsp.window.move({ workspace = "r+1" }))
+          end
+          for _, key in ipairs({ "Page_Up", "I" }) do
+              bind("SUPER + " .. key, hl.dsp.focus({ workspace = "r-1" }))
+              bind("SUPER + CTRL + " .. key, hl.dsp.window.move({ workspace = "r-1" }))
+          end
+
+          bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
+          bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "r-1" }))
+          bind("SUPER + CTRL + mouse_down", hl.dsp.window.move({ workspace = "r+1" }))
+          bind("SUPER + CTRL + mouse_up", hl.dsp.window.move({ workspace = "r-1" }))
+          bind("SUPER + SHIFT + mouse_down", hl.dsp.layout("focus r"))
+          bind("SUPER + SHIFT + mouse_up", hl.dsp.layout("focus l"))
+          bind("SUPER + CTRL + SHIFT + mouse_down", hl.dsp.layout("swapcol r"))
+          bind("SUPER + CTRL + SHIFT + mouse_up", hl.dsp.layout("swapcol l"))
+
+          for i = 1, 9 do
+              bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }))
+              bind("SUPER + CTRL + " .. i, hl.dsp.window.move({ workspace = i }))
+          end
+
+          -- Columns.
+          bind("SUPER + bracketleft", hl.dsp.layout("consume_or_expel prev"))
+          bind("SUPER + bracketright", hl.dsp.layout("consume_or_expel next"))
+          bind("SUPER + CTRL + comma", hl.dsp.layout("consume"))
+          bind("SUPER + CTRL + period", hl.dsp.layout("expel"))
+
+          bind("SUPER + CTRL + R", hl.dsp.layout("colresize +conf"))
+          bind("CTRL + SHIFT + R", hl.dsp.layout("colresize -conf"))
+          bind("SUPER + CTRL + minus", hl.dsp.layout("colresize -0.1"))
+          bind("SUPER + CTRL + equal", hl.dsp.layout("colresize +0.1"))
+          bind("SUPER + CTRL + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
+          bind("SUPER + CTRL + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
+
+          bind("SUPER + CTRL + F", hl.dsp.layout("colresize 1.0"))
+          bind("SUPER + CTRL + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+          bind("SUPER + CTRL + ALT + F", hl.dsp.layout("fit expand"))
+          bind("SUPER + CTRL + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+          bind("SUPER + SHIFT + C", hl.dsp.layout("center"))
+          bind("SUPER + CTRL + C", hl.dsp.layout("fit visible"))
+
+          bind("SUPER + CTRL + V", hl.dsp.window.float({ action = "toggle" }))
+          -- niri's tabbed column; the nearest Hyprland has is a group.
+          bind("SUPER + CTRL + W", hl.dsp.group.toggle())
+
+          bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+          bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+          -- Screenshots through Noctalia, as under niri.
+          bind("SUPER + SHIFT + 3", exec(${msg [ "screenshot-fullscreen" ]}))
+          bind("SUPER + SHIFT + 4", exec(${
+            msg [
+              "screenshot-region"
+              "--annotate"
+            ]
+          }))
+          bind("SUPER + SHIFT + 5", exec(${msg [ "screenshot-annotate" ]}))
+          bind("Print", exec(${msg [ "screenshot-region" ]}))
+          bind("CTRL + Print", exec(${msg [ "screenshot-fullscreen" ]}))
+          bind("ALT + Print", exec(${msg [ "screenshot-window" ]}))
+
+          -- Delayed, so the key release does not wake the screens again.
+          bind("SUPER + SHIFT + P", exec("sleep 0.5 && hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'"))
+
+          ${config.local.hyprland.extraConfig}
+        '';
+      };
+    };
+}
