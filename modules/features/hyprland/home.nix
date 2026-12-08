@@ -259,11 +259,32 @@
                   force_zero_scaling = true,
               },
 
+              gestures = {
+                  -- Count empty workspaces too, like Mod+U/I (r+1) do, so
+                  -- swiping past the last workspace opens an empty one.
+                  workspace_swipe_use_r = true,
+              },
+
+              render = {
+                  -- The default, "ignore", hands a fullscreen window to the
+                  -- screen unconverted (direct scanout), so fullscreen video
+                  -- on a wide-gamut monitor comes out oversaturated. "always"
+                  -- converts it with the display's colour matrix instead,
+                  -- which keeps direct scanout and gets the colours right.
+                  non_shader_cm = 1,
+              },
+
               misc = {
                   force_default_wallpaper = 0,
                   disable_hyprland_logo = true,
               },
           })
+
+          -- niri's touchpad gestures: three fingers sideways scroll the
+          -- columns, three fingers up or down switch workspace. The swipe
+          -- goes vertical because the workspaces animation is slidevert.
+          hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+          hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
           -- Workspaces slide vertically, as they sit in niri.
           hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
