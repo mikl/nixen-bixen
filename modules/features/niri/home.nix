@@ -31,6 +31,7 @@
       workspaceNames = [
         "udforskning"
         "kodning"
+        "officin"
         "snak"
       ];
 
@@ -458,27 +459,30 @@
               open-fullscreen true
           }
 
+          // Communication is split in two: "officin" for work, "snak" for
+          // private chat. The PWAs are matched by the site IDs firefoxpwa
+          // derives from the seeds in pwas.nix, confirmed against
+          // `niri msg windows`; the rules in kwinrulesrc still match the
+          // Brave- and Vivaldi-hosted PWAs from before PWAsForFirefox.
           window-rule {
               match app-id=r#"(?i)^(org\.zulip\.)?zulip$"#
-              match app-id=r#"(?i)^signal$"#
-              match app-id=r#"(?i)^(com\.rtosta\.)?zapzap$"#
-              match app-id=r#"(?i)^proton-mail$"#
-              open-on-workspace "snak"
+              // Gmail and Google Calendar.
+              match app-id=r#"^FFPWA-04334C99A477587D3281AF14B9$"#
+              match app-id=r#"^FFPWA-03FC2FDD27CF6643318BDF96EE$"#
+              open-on-workspace "officin"
           }
 
           window-rule {
               match app-id=r#"(?i)^thunderbird$"#
-              open-on-workspace "snak"
+              open-on-workspace "officin"
               open-maximized true
           }
 
-          // Gmail, Google Calendar and Messenger. The rules in kwinrulesrc
-          // still match the Brave- and Vivaldi-hosted PWAs from before the
-          // move to PWAsForFirefox; these are the site IDs firefoxpwa derives
-          // from the seeds in pwas.nix, confirmed against `niri msg windows`.
           window-rule {
-              match app-id=r#"^FFPWA-04334C99A477587D3281AF14B9$"#
-              match app-id=r#"^FFPWA-03FC2FDD27CF6643318BDF96EE$"#
+              match app-id=r#"(?i)^signal$"#
+              match app-id=r#"(?i)^(com\.rtosta\.)?zapzap$"#
+              match app-id=r#"(?i)^proton-mail$"#
+              // Messenger.
               match app-id=r#"^FFPWA-00A03CA47A3AD2E5D322D9B008$"#
               open-on-workspace "snak"
           }
