@@ -270,6 +270,14 @@
                   -- Count empty workspaces too, like Mod+U/I (r+1) do, so
                   -- swiping past the last workspace opens an empty one.
                   workspace_swipe_use_r = true,
+
+                  -- Closer to niri's feel. By default a swipe has to cover
+                  -- half of 300 px, or be flicked at 30 px per tick, before
+                  -- it switches. A shorter swipe, a quarter of the way, or a
+                  -- gentler flick now does it.
+                  workspace_swipe_distance = 200,
+                  workspace_swipe_cancel_ratio = 0.25,
+                  workspace_swipe_min_speed_to_force = 10,
               },
 
               render = {
@@ -290,7 +298,14 @@
           -- niri's touchpad gestures: three fingers sideways scroll the
           -- columns, three fingers up or down switch workspace. The swipe
           -- goes vertical because the workspaces animation is slidevert.
-          hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+          --
+          -- scroll_move has no distance or threshold settings; its momentum
+          -- (a quarter of the release speed, at most two screen widths) is
+          -- fixed in Hyprland. `scale` multiplies the finger movement, and
+          -- the release speed with it, so it is the one knob for both. At
+          -- 1:1 the 3008-px-wide ProArt takes a lot of swiping, and a short
+          -- swipe snaps back to the column it started from.
+          hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move", scale = 1.5 })
           hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
           -- Workspaces slide vertically, as they sit in niri.
