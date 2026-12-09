@@ -237,6 +237,16 @@
           extra=()
           if [[ $# -gt 0 && -n "''${1:-}" ]]; then
             extra+=(--protocol "$1")
+          elif [[ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null; then
+            # A plain launch of an app that is already open goes to its
+            # window rather than opening a second one. Launches with a URL
+            # still go through, so the link gets opened.
+            addr=$(hyprctl clients -j \
+              | ${lib.getExe pkgs.jq} -r --arg c ${lib.escapeShellArg (appId id)} \
+                  'map(select(.class == $c)) | sort_by(.focusHistoryID) | first | .address // empty')
+            if [[ -n $addr ]]; then
+              exec hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+            fi
           fi
           # Both firefoxpwa wrappers *prefix* FFPWA_SYSDATA with the package's
           # own share dir (makeWrapper `--prefix FFPWA_SYSDATA :`), but the

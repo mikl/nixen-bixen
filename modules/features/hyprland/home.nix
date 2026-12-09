@@ -137,7 +137,15 @@
           hl.env("XCURSOR_THEME", "breeze_cursors")
           hl.env("XCURSOR_SIZE", "48")
 
+          -- Login autostart opens a dozen windows; the focus hook under
+          -- Window rules leaves them where the rules put them until this
+          -- goes true. A config reload re-runs this file without
+          -- hyprland.start, so it starts out true.
+          local session_settled = true
+
           hl.on("hyprland.start", function()
+              session_settled = false
+              hl.timer(function() session_settled = true end, { timeout = 60000, type = "oneshot" })
               -- XDG autostart comes from hyprland-session.target; see the
               -- drop-in in this module.
               hl.exec_cmd(noctalia)
@@ -442,6 +450,17 @@
           hl.on("window.open", show_scratchpad)
           hl.on("window.active", show_scratchpad)
           hl.on("window.urgent", show_scratchpad)
+
+          -- The workspace rules above file windows away silently, so that
+          -- autostart does not drag the view around at login. Outside
+          -- that, a window opening on a workspace out of sight was just
+          -- launched, and should be followed there; otherwise launching
+          -- Gmail from workspace 1 looks like nothing happened.
+          hl.on("window.open", function(w)
+              local ws = w and w.workspace
+              if not session_settled or not ws or ws.special or ws.active then return end
+              hl.dispatch(hl.dsp.focus({ window = w }))
+          end)
 
           -- A click beside a scratchpad's window puts it away. Such a click
           -- does nothing otherwise (the special workspace keeps it from
