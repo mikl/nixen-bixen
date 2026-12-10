@@ -125,6 +125,10 @@
           RemainAfterExit = true;
           Restart = "on-failure";
           RestartSec = 5;
+          # When tailscaled restarts alongside this unit (as on a switch
+          # that updates Tailscale), serve fails with "unexpected state:
+          # NoState" until the backend is running again.
+          ExecStartPre = "${lib.getExe config.services.tailscale.package} wait --timeout=60s";
           ExecStart = "${lib.getExe config.services.tailscale.package} serve --bg --https=443 --set-path=/syncthing http://127.0.0.1:8384";
         };
       };
