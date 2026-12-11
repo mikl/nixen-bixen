@@ -206,14 +206,28 @@
               end
           end
 
+          -- At login the external screen can be added before the persistent
+          -- workspaces exist, so the immediate pass finds nothing to move
+          -- and they are then created on the panel. Placing them again a
+          -- moment later, and whenever a workspace is created, catches that.
+          -- Placement is idempotent, so the extra passes are harmless.
+          local function place_soon()
+              hl.timer(place_workspaces, { timeout = 1000, type = "oneshot" })
+          end
+
           local function arrange_displays()
               prune_ghosts()
               place_workspaces()
+              place_soon()
           end
 
           hl.on("hyprland.start", arrange_displays)
           hl.on("monitor.added", arrange_displays)
-          hl.on("monitor.removed", place_workspaces)
+          hl.on("monitor.removed", function()
+              place_workspaces()
+              place_soon()
+          end)
+          hl.on("workspace.created", place_soon)
 
           ---------------------------------------------------------------
           -- Look and layout
