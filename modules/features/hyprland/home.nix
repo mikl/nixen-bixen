@@ -199,6 +199,15 @@
               if not main then return end
 
               for i = 1, #workspaces do
+                  -- Pin the rule as well as moving the workspace. A
+                  -- persistent rule without a monitor means "the focused
+                  -- monitor" to Hyprland, which re-applies it on monitor
+                  -- connect and whenever the scrolling layout leaves
+                  -- fullscreen or maximised, dragging every named workspace
+                  -- to whichever screen has focus. A rule naming a monitor
+                  -- that has gone is skipped, so unplugging still falls back
+                  -- to the panel.
+                  hl.workspace_rule({ workspace = tostring(i), monitor = main.name })
                   local ws = hl.get_workspace(i)
                   if ws and ws.monitor and ws.monitor.name ~= main.name then
                       hl.dispatch(hl.dsp.workspace.move({ workspace = i, monitor = main.name }))
@@ -206,28 +215,14 @@
               end
           end
 
-          -- At login the external screen can be added before the persistent
-          -- workspaces exist, so the immediate pass finds nothing to move
-          -- and they are then created on the panel. Placing them again a
-          -- moment later, and whenever a workspace is created, catches that.
-          -- Placement is idempotent, so the extra passes are harmless.
-          local function place_soon()
-              hl.timer(place_workspaces, { timeout = 1000, type = "oneshot" })
-          end
-
           local function arrange_displays()
               prune_ghosts()
               place_workspaces()
-              place_soon()
           end
 
           hl.on("hyprland.start", arrange_displays)
           hl.on("monitor.added", arrange_displays)
-          hl.on("monitor.removed", function()
-              place_workspaces()
-              place_soon()
-          end)
-          hl.on("workspace.created", place_soon)
+          hl.on("monitor.removed", place_workspaces)
 
           ---------------------------------------------------------------
           -- Look and layout
