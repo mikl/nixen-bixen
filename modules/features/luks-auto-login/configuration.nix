@@ -44,8 +44,13 @@
 
   plasmalogin-autologin sets useDefaultRules = false, so
   `enableGnomeKeyring = true` on that service adds nothing. The auth rule has
-  to be written out here. The session rule starts the daemon; the included
-  `login` stack also has one, and a second auto_start is a no-op.
+  to be written out here. The session phase needs nothing added: the included
+  `login` stack already runs pam_gnome_keyring with auto_start, after
+  pam_systemd. That order matters. A session rule of our own would sort ahead
+  of pam_systemd, start the daemon before /run/user/$UID exists, and use up
+  the stashed password; that daemon then dies, the one in `login` has nothing
+  left to unlock with, and the next daemon to start (XDG autostart's
+  gnome-keyring-secrets) comes up locked.
 
   Based on https://wiki.nixos.org/wiki/KDE#Unlock_KDE_Wallet_with_LUKS_password
 */
@@ -84,12 +89,6 @@
         order = 200;
         control = "optional";
         modulePath = "${pkgs.gnome-keyring}/lib/security/pam_gnome_keyring.so";
-      };
-      security.pam.services.plasmalogin-autologin.rules.session.gnome_keyring = {
-        order = 200;
-        control = "optional";
-        modulePath = "${pkgs.gnome-keyring}/lib/security/pam_gnome_keyring.so";
-        settings.auto_start = true;
       };
     };
 }
