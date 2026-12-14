@@ -16,6 +16,12 @@
   which re-enumerates the reader. fprintd is D-Bus-activated and exits when
   idle, so it needs no restart — it just picks up the device next time PAM
   asks it to authenticate.
+
+  The reset only happens when the reader is actually missing after resume.
+  Resetting a reader that came back fine cuts off whatever is already
+  reading it: Noctalia's lock screen restarts its fingerprint session on
+  resume, and an unconditional reset made every unlock report the sensor as
+  disconnected.
 */
 { ... }:
 {
@@ -47,8 +53,17 @@
         script = ''
           set -u
 
-          # Let the bus settle after resume before poking the controller.
+          # Let the bus settle after resume before poking the controller. A
+          # failed resume disconnects the reader within this window.
           sleep 2
+
+          for usb in /sys/bus/usb/devices/*; do
+            [ -e "$usb/idVendor" ] || continue
+            if [ "$(cat "$usb/idVendor")" = "27c6" ] && [ "$(cat "$usb/idProduct")" = "609c" ]; then
+              echo "Fingerprint reader came back from resume; leaving it alone"
+              exit 0
+            fi
+          done
 
           for dev in /sys/bus/pci/devices/*; do
             [ -e "$dev/vendor" ] || continue
