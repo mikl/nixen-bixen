@@ -22,6 +22,7 @@
         self.homeModules.localdevHomeManager
         self.homeModules.neoVimNVF
         self.homeModules.niriHomeManager
+        self.homeModules.sonora
         self.homeModules.studioDisplayBrightness
       ];
 

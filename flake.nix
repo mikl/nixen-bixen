@@ -1,6 +1,18 @@
 {
   description = "Nix setup by Mikkel T. Hoegh";
 
+  # Sonora publishes its Linux builds here, and the stable branch only moves
+  # once that release is in the cache. An input's own nixConfig is ignored,
+  # so the substituter has to be named on this flake for the switch that
+  # first adds it. The daemon keeps trusting it afterwards via the sonora
+  # NixOS module.
+  nixConfig = {
+    extra-substituters = [ "https://sonora.cachix.org" ];
+    extra-trusted-public-keys = [
+      "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -87,6 +99,11 @@
       url = "github:wimpysworld/sidra";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Native music client. Not in nixpkgs. Its nixpkgs input is left alone:
+    # the published binary is patched against it, and following ours would
+    # miss the cache above.
+    sonora.url = "github:sonorahq/sonora/stable";
 
     # Zed’s Delta, a multiplayer environment for coding with agents. Not to
     # be confused with git-delta, which is why the git module renames that.

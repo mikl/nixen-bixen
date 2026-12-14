@@ -30,6 +30,7 @@
         self.nixosModules.niriConfiguration
         self.nixosModules.nixOSWallpaper
         self.nixosModules.plymouthBoot
+        self.nixosModules.sonora
         self.nixosModules.studioDisplayBrightness
         self.nixosModules.tailscaleConfiguration
         self.nixosModules.thunderboltRuntimePm
