@@ -9,7 +9,7 @@
   stays enabled. See modules/features/luks-auto-login for why it
   cannot be swapped for greetd.
 */
-{ inputs, ... }:
+{ ... }:
 {
   flake.nixosModules.niriConfiguration =
     {
@@ -18,12 +18,7 @@
       pkgs,
       ...
     }:
-    let
-      luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    in
     {
-      imports = [ inputs.luciole.nixosModules.default ];
-
       programs.niri = {
         enable = true;
 
@@ -34,19 +29,15 @@
         useNautilus = false;
       };
 
-      # Luciole, Noctalia's file manager. Its Trash and remote locations
-      # (SFTP, SMB, WebDAV) go through GVfs.
-      programs.luciole = {
-        enable = true;
-        package = luciole;
-      };
+      # Luciole, Noctalia's file manager, from nixpkgs. Its Trash and remote
+      # locations (SFTP, SMB, WebDAV) go through GVfs.
       services.gvfs.enable = lib.mkDefault true;
 
-      # Luciole also answers other apps' Open and Save dialogs. Its module
-      # only installs the package, so register the portal backend here and
-      # put it ahead of the GTK one the niri module picks without Nautilus.
+      # Luciole also answers other apps' Open and Save dialogs. The package
+      # ships the portal backend, so register it here and put it ahead of the
+      # GTK one the niri module picks without Nautilus.
       xdg.portal = {
-        extraPortals = [ luciole ];
+        extraPortals = [ pkgs.luciole ];
         config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "luciole;gtk";
       };
 
@@ -90,6 +81,7 @@
       };
 
       environment.systemPackages = with pkgs; [
+        luciole
         kdePackages.breeze # breeze_cursors, the theme niri/home.nix asks for
         xwayland-satellite # niri spawns this on demand for X11 clients
 

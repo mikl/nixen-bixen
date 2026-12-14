@@ -46,12 +46,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Noctalia's file manager; not in nixpkgs.
-    luciole = {
-      url = "github:noctalia-dev/luciole";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     marskal-terminal = {
       url = "github:marskal/marskal?dir=clients/terminal";
       inputs.nixpkgs.follows = "nixpkgs";
