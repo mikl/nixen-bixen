@@ -33,6 +33,7 @@
         docker-buildx
         docker-client
         docker-compose
+        gitcomet
         inkscape
         sourcegit
         svgo
