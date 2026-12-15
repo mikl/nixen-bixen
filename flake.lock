@@ -309,11 +309,11 @@
       },
       "locked": {
         "dir": "clients/terminal",
-        "lastModified": 1797356315,
-        "narHash": "sha256-vdcOaJqvwxTnc+RLidmW79MQ4rDt7kVcccLsHS4PbJs=",
+        "lastModified": 1797368854,
+        "narHash": "sha256-moX1V3SYLBaQi8u5U+J7e+F1eLDC7yIojvv91SpNsVM=",
         "owner": "marskal",
         "repo": "marskal",
-        "rev": "d9037416a01ccad1d25bc67b070680213f02e36d",
+        "rev": "e07e3c665d6d03e66c4912a19c20f5ad7e759f2b",
         "type": "github"
       },
       "original": {
@@ -668,11 +668,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796735263,
-        "narHash": "sha256-+r2uj/7hlDzuVYzBkSzFpewa9o3FMllinxTkWT9eZwA=",
+        "lastModified": 1797352643,
+        "narHash": "sha256-6/zLWkUb8BxeLqnXo9X8IK67yKnXBFnDLkqSlmPGLY8=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "7de4887d12f32f5524dddb21655d377bb09455f1",
+        "rev": "3355db2e479ef97b2944370e184a224e5cb02fd8",
         "type": "github"
       },
       "original": {
