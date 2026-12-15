@@ -117,6 +117,18 @@
           iconHash = "sha256-ysdZg3/JamIGCGa8MninHlzlKqmU93ICdXCQ80NdIZI=";
           profile = "default";
         };
+        # No Linux build of the Tauri desktop app. The site is a real PWA
+        # (manifest.webmanifest, standalone display). A logged-out session
+        # redirects to readwise.io/to_reader, which allowedDomains keeps here.
+        readwise-reader = {
+          name = "Readwise Reader";
+          genericName = "Reading";
+          url = "https://read.readwise.io/";
+          manifestUrl = "https://read.readwise.io/manifest.webmanifest";
+          iconUrl = "https://read.readwise.io/logo-dark.svg";
+          iconHash = "sha256-7nhZLxtrAAS7CcJ3VtmwbSlfTbm7/w/fmxOIqwIXWtI=";
+          profile = "default";
+        };
       };
 
       mkIcon =
@@ -203,7 +215,7 @@
       # the PWA. The scope check is prefix + path, so e.g. facebook.com/foo
       # escapes Messenger's /messages/. allowedDomains is host-only and
       # global to every PWA: it keeps login redirects inside the app that
-      # started them.
+      # started them. readwise.io is where Reader sends a logged-out session.
       #
       # linksTarget 1 (the runtime's default) forces target="_blank" links
       # into the current tab. Don't use 2 (new window): the window opens
@@ -213,7 +225,7 @@
       # user.js left in prefs.js.
       pwaPrefs = {
         "firefoxpwa.openOutOfScopeInDefaultBrowser" = true;
-        "firefoxpwa.allowedDomains" = "accounts.google.com,id.getharvest.com";
+        "firefoxpwa.allowedDomains" = "accounts.google.com,id.getharvest.com,readwise.io";
         "firefoxpwa.linksTarget" = 1;
       };
       pwaUserJs = lib.concatLines (
