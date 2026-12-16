@@ -13,6 +13,7 @@
         self.homeModules.localdevHomeManager
         self.homeModules.luxusShellHomeManager
         self.homeModules.neoVimNVF
+        self.homeModules.sshAgentLatest
         self.homeModules.syncthingHomeManager
       ];
 
