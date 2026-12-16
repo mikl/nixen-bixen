@@ -92,6 +92,11 @@
           PasswordAuthentication = false;
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "prohibit-password";
+          # Close sessions whose client has gone quiet for ~90 seconds, such
+          # as a laptop that went to sleep. Otherwise they linger half-open,
+          # and their dead forwarded agent can end up as the one in use.
+          ClientAliveInterval = 30;
+          ClientAliveCountMax = 3;
         };
       };
 
