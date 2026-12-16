@@ -21,6 +21,7 @@
         self.nixosModules.common
         self.nixosModules.en_DA_locale
         self.nixosModules.keyboard
+        self.nixosModules.ldddns
         self.nixosModules.localdev
         self.nixosModules.syncthing
         self.nixosModules.tailscaleConfiguration
@@ -149,6 +150,7 @@
       services.fwupd.enable = true;
 
       virtualisation.docker.enable = true;
+      services.ldddns.enable = true;
 
       # This value determines the NixOS release from which the default
       # settings for stateful data, like file locations and database versions

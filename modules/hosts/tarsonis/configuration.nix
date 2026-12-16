@@ -13,7 +13,6 @@
       imports = [
         inputs.nixos-hardware.nixosModules.framework-amd-ai-300-series
         inputs.home-manager.nixosModules.default # import official home-manager NixOS module
-        inputs.ldddns.nixosModules.default
         inputs.nix-weiter.nixosModules.resticBackup
         self.nixosModules.browsersChromium
         self.nixosModules.browsersFirefox
@@ -25,6 +24,7 @@
         self.nixosModules.hyprlandConfiguration
         self.nixosModules.keyboard
         self.nixosModules.keydConfiguration
+        self.nixosModules.ldddns
         self.nixosModules.localdev
         self.nixosModules.luksAutoLogin
         self.nixosModules.niriConfiguration
@@ -152,18 +152,6 @@
       programs.fish.enable = true;
 
       programs.nh.flake = "/home/mikl/Projects/Nix/nixen-bixen#tarsonis"; # sets NH_OS_FLAKE variable for you
-
-      # Enable Avahi for use with ldddns.
-      services.avahi = {
-        enable = true;
-        nssmdns4 = true; # plugs avahi into NSS for .local lookups.
-        # ldddns needs user services published.
-        settings.publish = {
-          disable-publishing = false;
-          disable-user-service-publishing = false;
-          publish-addresses = true;
-        };
-      };
 
       # Saved WiFi and VPN connections, and the SSH host keys so a reinstall
       # keeps Tarsonis's identity for machines that SSH into it.

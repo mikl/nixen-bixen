@@ -41,11 +41,6 @@
       };
     };
 
-    ldddns = {
-      url = "github:mikl/ldddns/nix-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     marskal-terminal = {
       url = "github:marskal/marskal?dir=clients/terminal";
       inputs.nixpkgs.follows = "nixpkgs";
