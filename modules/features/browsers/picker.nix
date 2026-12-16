@@ -5,8 +5,8 @@
 
   Browsers names each browser by the executable in its .desktop file's Exec
   line. For packages whose desktop file uses a bare name (firefox, zen-beta,
-  chromium) that is stable; for those that use an absolute store path
-  (Vivaldi, Brave Origin) it changes on every update, which silently broke
+  chromium, vivaldi) that is stable; for those that use an absolute store path
+  (Brave Origin) it changes on every update, which silently broke
   hand-made rules. Deriving those paths from the installed packages keeps
   the rules pointing at the browser that is actually there.
 */
@@ -34,9 +34,12 @@
       # directory), empty for browsers Browsers knows no profiles for.
       browsers = {
         zen = "zen-beta#";
-        firefoxWork = "firefox#Master";
+        # Firefox's new profile system (profiles.ini entries with a StoreID)
+        # is named by the profile directory's full path, not its name, since
+        # Browsers 0.8.3. The directory name is tarsonis's own.
+        firefoxWork = "firefox#${config.home.homeDirectory}/.mozilla/firefox/dakwx546.master";
         chromium = "chromium#Default";
-        vivaldi = "${lib.getExe (installed "vivaldi")}#Default";
+        vivaldi = "vivaldi#Default";
         brave = "${lib.getExe (installed "brave-origin")}#";
       };
 
