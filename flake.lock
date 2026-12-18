@@ -552,7 +552,6 @@
         "nixpkgs": "nixpkgs_3",
         "nvf": "nvf",
         "plasma-manager": "plasma-manager",
-        "sidra": "sidra",
         "sonora": "sonora",
         "zed-delta": "zed-delta",
         "zen-browser": "zen-browser"
@@ -597,26 +596,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "sidra": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797329227,
-        "narHash": "sha256-FEPYxrgbBBbgQ5+vJBYYaAYQYSJ6qkVro1/QbDr9LSY=",
-        "owner": "wimpysworld",
-        "repo": "sidra",
-        "rev": "6dca7c5ed711754f7aac2dd8d3dfe84021eb61e6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "wimpysworld",
-        "repo": "sidra",
         "type": "github"
       }
     },

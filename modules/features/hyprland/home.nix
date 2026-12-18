@@ -446,7 +446,7 @@
               class = "(?i)(com\\.onepassword\\.)?(1|one)password",
               title = "negative:Quick Access.*",
           })
-          scratchpad("sidra", { class = "(?i)sidra" })
+          scratchpad("sonora", { class = "(?i)sonora" })
 
           local function show_scratchpad(w)
               local ws = w and w.workspace
@@ -568,7 +568,7 @@
           }))
           bind("SUPER + Tab", exec(${msg [ "window-switcher" ]}))
           bind("SUPER + P", summon("1password", "1password"))
-          bind("SUPER + M", summon("sidra", "sidra"))
+          bind("SUPER + M", summon("sonora", "sonora"))
           bind("SUPER + SHIFT + comma", exec(${msg [ "settings-toggle" ]}))
           bind("SUPER + CTRL + B", exec(${msg [ "bar-toggle" ]}))
           bind("SUPER + SHIFT + A", exec(${msg [ "caffeine-toggle" ]}))

@@ -23,6 +23,7 @@
         self.homeModules.neoVimNVF
         self.homeModules.niriHomeManager
         self.homeModules.sonora
+        self.homeModules.umbrielHomeManager
         self.homeModules.studioDisplayBrightness
       ];
 
@@ -169,6 +170,82 @@
         hl.window_rule({ name = "brave-origin", match = { class = "(?i)brave-origin" }, monitor = "eDP-1", scrolling_width = 1.0 })
         hl.window_rule({ name = "jellyfin-panel", match = { class = "(?i)org\\.jellyfin\\.JellyfinDesktop" }, monitor = "eDP-1" })
       '';
+
+      /**
+        The same screens for the Umbriel session. The externals are named by
+        the identity `umbriel outputs` prints ("make model serial"), here
+        assumed to read the same as niri's; the panel by connector, since
+        its missing serial makes its identity a guess.
+
+        `color_profile = "edid"` takes each panel's primaries from its EDID,
+        and `sdr_gamut = "srgb"` maps untagged sRGB content into them: the
+        Umbriel counterpart of Hyprland's `cm`. Under it Umbriel composites
+        in FP16 and gives up direct scanout, at some GPU cost. The ProArt's
+        EDID carries DCI-P3 primaries with a D65 white point, so EDID gets it
+        right where Hyprland's `dcip3` preset would tint it.
+
+        The panel runs at 5/3, as under Hyprland, for whole logical pixels.
+      */
+      local.umbriel.settings = {
+        output = {
+          "Apple Computer Inc StudioDisplay 0x2D5687B6" = {
+            mode = "5120x2880@60";
+            scale = 2.0;
+            position = [
+              0
+              0
+            ];
+            focus_at_startup = true;
+            bit_depth = 10;
+            color_profile = "edid";
+            sdr_gamut = "srgb";
+          };
+          "ASUSTek COMPUTER INC PA32QCV TALMSB011930" = {
+            mode = "6016x3384@59.992";
+            scale = 2.0;
+            position = [
+              0
+              0
+            ];
+            focus_at_startup = true;
+            bit_depth = 10;
+            color_profile = "edid";
+            sdr_gamut = "srgb";
+          };
+          eDP-1 = {
+            mode = "2880x1920@120";
+            scale = 1.666667;
+            position = [
+              (-1728)
+              0
+            ];
+            vrr = "always";
+            color_profile = "edid";
+            sdr_gamut = "srgb";
+          };
+        };
+
+        # niri's touchpad accel-speed 0.2, on the Framework touchpad only.
+        input.device = [
+          {
+            name = "PIXA3854:00 093A:0274 Touchpad";
+            sensitivity = 0.2;
+          }
+        ];
+
+        # Brave Origin and Jellyfin on the laptop panel; see local.niri.extraConfig.
+        window_rule = lib.mkAfter [
+          {
+            match.app_id = "^brave-origin$";
+            default_output = "eDP-1";
+            default_scrolling_extent = 1.0;
+          }
+          {
+            match.app_id = "^org\\.jellyfin\\.JellyfinDesktop$";
+            default_output = "eDP-1";
+          }
+        ];
+      };
 
       # KWallet no longer owns the secret service. The PAM half of that lives
       # in the luksAutoLogin module; this keeps KDE apps from opening the

@@ -34,6 +34,7 @@
         self.nixosModules.studioDisplayBrightness
         self.nixosModules.tailscaleConfiguration
         self.nixosModules.thunderboltRuntimePm
+        self.nixosModules.umbrielConfiguration
         self.nixosModules.waydroid
         self.nixosModules.tarsonisDisko
         self.nixosModules.tarsonisHardware

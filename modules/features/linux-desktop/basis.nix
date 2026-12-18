@@ -1,7 +1,7 @@
 /**
   Shared basis for all Linux desktop configurations.
 */
-{ self, inputs, ... }:
+{ self, ... }:
 {
   flake.homeModules.linuxDesktopBasis =
     { pkgs, lib, ... }:
@@ -78,10 +78,6 @@
         zapzap # Whatsapp desktop client.
         zulip
         zulip-term
-
-        # Apple Music desktop client. Not in nixpkgs, so it comes from its own
-        # flake, which repackages the upstream deb inside an FHS environment.
-        inputs.sidra.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
 
       programs.neovide.enable = true;

@@ -84,11 +84,6 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    sidra = {
-      url = "github:wimpysworld/sidra";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Native music client. Not in nixpkgs. Its nixpkgs input is left alone:
     # the published binary is patched against it, and following ours would
     # miss the cache above.
