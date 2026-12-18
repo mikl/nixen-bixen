@@ -269,11 +269,11 @@
       },
       "locked": {
         "dir": "clients/terminal",
-        "lastModified": 1797381461,
-        "narHash": "sha256-EePwIa7fiLt0HE77IzlmXePZItmMq5glA2hQHPy7Zuo=",
+        "lastModified": 1797461735,
+        "narHash": "sha256-kmf6qNuwWY70mfiWGXzumW8YNoLUA/PUTqThePkkjsc=",
         "owner": "marskal",
         "repo": "marskal",
-        "rev": "7123b4de0dfcb3824ed1fa6f348a1e33d98697f9",
+        "rev": "054cc767f8e09103fcce3c6e5c80961509c69326",
         "type": "github"
       },
       "original": {
@@ -327,11 +327,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797294600,
-        "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
+        "lastModified": 1797468427,
+        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
+        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
         "type": "github"
       },
       "original": {

@@ -16,12 +16,43 @@
 
       services.syncthing.tray.enable = true;
 
-      # 2.1.7's ConnectionTests::testConnection fails against the current
-      # Syncthing. nixpkgs fixed it with 2.1.10 (NixOS/nixpkgs#602766);
-      # the version guard drops this once that reaches our nixpkgs.
+      # qtutilities 6.24.0 fetches upstream commit 4ab34ad as a .diff, but
+      # nixpkgs pins a hash GitHub no longer serves, so the fetch fails and
+      # takes syncthingtray down with it. The diff's content is the intended
+      # fix; only the pinned hash is stale. Swap in the current hash while
+      # nixpkgs still carries the old one.
       services.syncthing.tray.package =
-        if pkgs.syncthingtray.version == "2.1.7" then
-          pkgs.syncthingtray.overrideAttrs { doCheck = false; }
+        let
+          staleHash = "sha256-w4fD73eiDZMy2iZtDykAAdI0GT4/9PptCxbiQPX5ZP4=";
+          isStale = patch: (patch.outputHash or null) == staleHash;
+          fixPatch =
+            patch:
+            if isStale patch then
+              pkgs.fetchpatch {
+                name = "fix-quick-controls-style-module-name.patch";
+                url = "https://github.com/Martchus/qtutilities/commit/4ab34adf6d8ab95cce2c49bf4ee3478eb9981fae.diff";
+                hash = "sha256-Sk1ecwlQ69jtEO1rU3oUD9qK2YQ/rPCKzpUg7iROrsk=";
+              }
+            else
+              patch;
+        in
+        if builtins.any isStale (pkgs.kdePackages.qtutilities.patches or [ ]) then
+          let
+            # kdePackages copies qt6Packages' members in rather than
+            # calling them in its own scope, so fix them there.
+            qt6Packages = pkgs.qt6Packages.overrideScope (
+              _final: prev: {
+                qtutilities = prev.qtutilities.overrideAttrs (old: {
+                  patches = map fixPatch old.patches;
+                });
+              }
+            );
+          in
+          pkgs.syncthingtray.override {
+            kdePackages = pkgs.kdePackages // {
+              inherit (qt6Packages) qtutilities qtforkawesome;
+            };
+          }
         else
           pkgs.syncthingtray;
     };
