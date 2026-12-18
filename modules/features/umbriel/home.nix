@@ -24,9 +24,8 @@
   - Ghostty's and the browsers' own maximize request is not suppressed;
     layout.client_maximize = "column" makes it a full-width column, which
     Mod+Ctrl+R steps back down from.
-  - niri-arrange-displays: the named workspaces go where Umbriel first puts
-    them, not onto whichever big screen is attached, and nothing switches
-    off the Studio Display's dead second tile yet.
+  - Nothing switches off the Studio Display's dead second tile, as
+    niri-arrange-displays does: Umbriel does not list it as an output.
 */
 { ... }:
 {
@@ -42,6 +41,83 @@
       toml = pkgs.formats.toml { };
       umbriel = if osConfig != null then osConfig.programs.umbriel.package else pkgs.umbriel;
       noctaliaBin = lib.getExe pkgs.noctalia;
+
+      # Umbriel counterpart of niri-arrange-displays. A named workspace can
+      # have only one home output, and no two outputs may list the same
+      # name, but the main screen is whichever external is attached: the
+      # Studio Display at one desk, the ProArt at the other, never both.
+      # Left to themselves the named workspaces land on whatever output
+      # came up first, which is usually the laptop panel. So this watches
+      # the outputs and, whenever the set of enabled ones changes, moves them
+      # to the first external and puts them first there, in order. Only on a
+      # change, so that moving workspaces by hand sticks.
+      arrangeDisplays = pkgs.writeShellApplication {
+        name = "umbriel-arrange-displays";
+        runtimeInputs = [
+          umbriel
+          pkgs.jq
+        ];
+        text = ''
+          names=(${lib.escapeShellArgs workspaceNames})
+
+          place() {
+              local main workspaces focused i name index output tries
+
+              main=$(umbriel outputs --json | jq -r '
+                  [.[] | select(.enabled and (.name | test("^(eDP-|LVDS|DSI-)") | not))]
+                  | .[0].name // empty
+              ')
+              # Laptop on its own: nowhere else for them to go.
+              [[ -n "$main" ]] || return 0
+
+              workspaces=$(umbriel workspaces --json)
+              focused=$(printf '%s' "$workspaces" | jq -r '.[] | select(.focused) | .id')
+
+              for name in "''${names[@]}"; do
+                  output=$(printf '%s' "$workspaces" \
+                      | jq -r --arg n "$name" '.[] | select(.name == $n) | .output')
+                  [[ -n "$output" && "$output" != "$main" ]] || continue
+                  umbriel msg workspace-move-to-output "$main" "$name"
+              done
+
+              # A moved workspace goes in after the ones already there, so
+              # bubble each named one up to its place. workspace-move-up
+              # acts on the focused workspace and swaps it with the one above.
+              i=1
+              for name in "''${names[@]}"; do
+                  tries=0
+                  while [[ $tries -lt 64 ]]; do
+                      tries=$((tries + 1))
+                      index=$(umbriel workspaces --json \
+                          | jq -r --arg n "$name" --arg o "$main" \
+                              '.[] | select(.name == $n and .output == $o) | .index')
+                      [[ -n "$index" && "$index" -gt "$i" ]] || break
+                      umbriel msg workspace-switch "$name"
+                      umbriel msg workspace-move-up
+                  done
+                  i=$((i + 1))
+              done
+
+              # Moving and switching took focus along; hand it back.
+              [[ -n "$focused" ]] || return 0
+              read -r index output < <(umbriel workspaces --json \
+                  | jq -r --arg id "$focused" '.[] | select(.id == $id) | "\(.index) \(.output)"')
+              [[ -n "$index" ]] || return 0
+              umbriel msg workspace-switch --index "$index" --output "$output"
+          }
+
+          # The event fires on every commit, so act only when the set of
+          # enabled outputs changes. The first event is the current state.
+          last=
+          umbriel subscribe outputs \
+              | jq --unbuffered -r '[.data[] | select(.enabled) | .name] | sort | join(" ")' \
+              | while read -r enabled; do
+                  [[ "$enabled" != "$last" ]] || continue
+                  last=$enabled
+                  place || echo "umbriel-arrange-displays: placing workspaces failed" >&2
+              done
+        '';
+      };
 
       # A spawn action running `noctalia msg <args>`. Umbriel runs the rest of
       # the string through the shell.
@@ -139,7 +215,9 @@
         local.umbriel.settings = {
           general = {
             # The session target already pulls in XDG autostart.
-            autostart = [ noctaliaBin ];
+            autostart = [ noctaliaBin
+              (lib.getExe arrangeDisplays)
+            ];
             # As under Hyprland: a single-instance app that is launched again
             # (1Password, say) gets focus rather than only an urgency mark.
             focus_on_activate = true;
