@@ -91,9 +91,11 @@
       # locked.
       services.displayManager.plasma-login-manager.enable = true;
 
-      # Hyprland rather than niri, for its colour management on the P3
-      # externals (see modules/features/hyprland). Autologin lands here too.
-      services.displayManager.defaultSession = "hyprland";
+      # Umbriel on trial (see modules/features/umbriel); Hyprland otherwise,
+      # for its colour management on the P3 externals. Autologin lands here
+      # too, which is also the only way into Umbriel for now: the login
+      # screen sends an empty user and session when used by hand.
+      services.displayManager.defaultSession = "umbriel";
 
       # Log straight in after the LUKS passphrase; see the luksAutoLogin module.
       services.displayManager.autoLogin = {
