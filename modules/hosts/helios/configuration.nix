@@ -54,6 +54,10 @@
 
       networking.hostName = "helios";
       networking.networkmanager.enable = true;
+      # Wired only: NetworkManager otherwise pulls in wpa_supplicant and
+      # ModemManager unconditionally.
+      networking.wireless.enable = lib.mkForce false;
+      networking.modemmanager.enable = false;
 
       users.users.mikl = {
         isNormalUser = true;
