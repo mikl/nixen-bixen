@@ -17,6 +17,11 @@
         "root"
         "mikl"
       ];
+      # Prebuilt devenv, from the upstream flake (see flake.nix).
+      nix.settings.extra-substituters = [ "https://devenv.cachix.org" ];
+      nix.settings.extra-trusted-public-keys = [
+        "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+      ];
       # Let Docker containers reach dev servers running on the host. Matched
       # on Docker's bridges (docker0 and Compose's br-*) rather than its
       # address range, which a LAN in 172.16.0.0/12 would also match.

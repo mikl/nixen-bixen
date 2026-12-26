@@ -5,6 +5,7 @@
 {
   flake.darwinConfigurations.korhal = inputs.nix-darwin.lib.darwinSystem {
     modules = [
+      inputs.determinate.darwinModules.default
       self.darwinModules.korhalConfiguration
     ];
   };

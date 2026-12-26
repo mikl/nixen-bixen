@@ -1,4 +1,4 @@
-{ self, ... }:
+{ inputs, self, ... }:
 {
   flake.homeModules.localdevHomeManager =
     {
@@ -50,7 +50,7 @@
 
       programs.devenv = {
         enable = true;
-        package = pkgs.devenv;
+        package = inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv;
         # No auto-activation hook: it spawns a nested interactive fish on its
         # own pty for every prompt inside an allowed project, and cd-ing out
         # deadlocks - the inner shell exits while fish's per-prompt terminal

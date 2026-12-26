@@ -1,14 +1,18 @@
 {
   description = "Nix setup by Mikkel T. Hoegh";
 
-  # Sonora publishes its Linux builds here, and the stable branch only moves
-  # once that release is in the cache. An input's own nixConfig is ignored,
-  # so the substituter has to be named on this flake for the switch that
-  # first adds it. The daemon keeps trusting it afterwards via the sonora
-  # NixOS module.
+  # devenv and Sonora publish their builds to these caches; Sonora's stable
+  # branch only moves once that release is in the cache. An input's own
+  # nixConfig is ignored, so the substituters have to be named on this flake
+  # for the switch that first adds them. The daemon keeps trusting them
+  # afterwards via the localdev and sonora NixOS modules.
   nixConfig = {
-    extra-substituters = [ "https://sonora.cachix.org" ];
+    extra-substituters = [
+      "https://devenv.cachix.org"
+      "https://sonora.cachix.org"
+    ];
     extra-trusted-public-keys = [
+      "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
     ];
   };
@@ -20,6 +24,11 @@
     import-tree.url = "github:vic/import-tree";
 
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
+
+    # devenv from upstream rather than nixpkgs, whose build of devenv's Nix
+    # fork broke when nixpkgs moved to libgit2 2.0. Its nixpkgs input is
+    # left alone so the build matches devenv's cache.
+    devenv.url = "github:cachix/devenv/latest";
 
     disko = {
       url = "github:nix-community/disko/latest";

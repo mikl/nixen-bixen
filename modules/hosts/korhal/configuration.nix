@@ -5,6 +5,7 @@
     {
       imports = [
         inputs.home-manager.darwinModules.default
+        self.darwinModules.localdev
         self.darwinModules.macOSDesktop
       ];
 
@@ -15,9 +16,9 @@
       nixpkgs.overlays = builtins.attrValues self.overlays;
 
       # Nix here is Determinate Nix, which owns the daemon, /etc/nix/nix.conf and
-      # the nixbld users. Letting nix-darwin manage those too would clobber them,
-      # so extra Nix settings go in /etc/nix/nix.custom.conf instead.
-      nix.enable = false;
+      # the nixbld users. Its nix-darwin module (see default.nix) turns off
+      # nix-darwin's own Nix management, and extra Nix settings go in
+      # /etc/nix/nix.custom.conf through determinateNix.customSettings.
 
       networking.hostName = "korhal";
       networking.computerName = "Korhal";
