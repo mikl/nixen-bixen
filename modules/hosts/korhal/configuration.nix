@@ -30,6 +30,12 @@
       programs.fish.enable = true;
       environment.shells = [ pkgs.fish ];
 
+      # nix-darwin copies .app bundles from system packages into
+      # /Applications/Nix Apps. home-manager does not: linkApps is off at
+      # stateVersion 25.11. The same package is in the user profile so
+      # herdr-app is on PATH.
+      environment.systemPackages = [ pkgs.herdr-desktop ];
+
       # Listing mikl in knownUsers lets nix-darwin set the login shell, so it
       # does not have to be done by hand with chsh. It also means the uid has to
       # match the account, otherwise activation skips the user with a warning.

@@ -380,7 +380,7 @@
 
           rule("coding", {
               "(?i)firefox", "(?i)dev\\.zed\\.zed", "(?i)jetbrains-phpstorm",
-              "(?i)com\\.mitchellh\\.ghostty",
+              "(?i)com\\.mitchellh\\.ghostty", "(?i)herdr-app",
           }, { workspace = "2 silent" })
 
           -- Two-thirds wide, and not maximized on request (see the niri

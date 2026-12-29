@@ -275,6 +275,9 @@
             ".local/share/Trash"
           ];
 
+      # Herdr's desktop client. The core (`hc`) comes from devAiHomeManager.
+      home.packages = [ pkgs.herdr-desktop ];
+
       # This value determines the Home Manager release that your configuration is
       # compatible with. This helps avoid breakage when a new Home Manager release
       # introduces backwards incompatible changes.

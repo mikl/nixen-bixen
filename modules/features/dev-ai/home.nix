@@ -84,8 +84,11 @@
       home.packages = [
         pkgs.claude-code
         pkgs.grok-build
-        # Agent multiplexer; attaches to sessions on remote hosts over SSH.
+        # The TUI stays until the core and desktop app can take over.
         pkgs.herdr
+        # Persistent terminals and agents (`herdr-core`, `hc`). The desktop
+        # client is installed per host.
+        pkgs.herdr-core
         modernWebGuidance
       ];
     };

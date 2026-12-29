@@ -421,6 +421,7 @@
               match app-id=r#"(?i)^dev\.zed\.zed$"#
               match app-id=r#"(?i)^jetbrains-phpstorm$"#
               match app-id=r#"(?i)^com\.mitchellh\.ghostty$"#
+              match app-id=r#"(?i)^herdr-app$"#
               open-on-workspace "kodning"
           }
 

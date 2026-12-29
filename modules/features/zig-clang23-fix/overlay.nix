@@ -5,7 +5,8 @@
   `uintptr_t *` where zig.h expects `uint64_t *`. On Darwin those are
   `unsigned long` and `unsigned long long`, distinct types even though both
   are 64-bit, and Clang 23 makes -Wincompatible-pointer-types an error by
-  default. Downgrade it back to a warning. herdr depends on zig_0_16.
+  default. Downgrade it back to a warning. herdr, herdr-core and
+  herdr-desktop depend on zig_0_16.
 
   Drop this once nixpkgs fixes it upstream.
 */

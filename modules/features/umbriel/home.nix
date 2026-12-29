@@ -499,6 +499,7 @@
                 "dev\\.zed\\.Zed"
                 "jetbrains-phpstorm"
                 "com\\.mitchellh\\.ghostty"
+                "herdr-app"
               ];
               default_workspace = "kodning";
             }

@@ -26,6 +26,9 @@
         pkgs.curl
         # Homebrew’s macos-trash.
         pkgs.darwin.trash
+        # Desktop client. The core is in devAiHomeManager. The .app bundle
+        # is linked from environment.systemPackages; this puts herdr-app on PATH.
+        pkgs.herdr-desktop
         pkgs.mas
         # Provides certutil, which mkcert needs to reach browser trust stores.
         # It lives in the “tools” output; the default one has no binaries.
