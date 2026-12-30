@@ -5,7 +5,6 @@
     {
       imports = [
         inputs.home-manager.darwinModules.default
-        self.darwinModules.localdev
         self.darwinModules.macOSDesktop
       ];
 
