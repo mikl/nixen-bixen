@@ -1,8 +1,9 @@
 /**
   Eldritch palettes and the colour mappings built on them, shared by the KDE
-  colour schemes, the Noctalia palette and the Ghostty theme so they cannot
-  drift apart. Plain data: the leading underscore keeps import-tree from
-  loading this as a flake module; import it by path.
+  colour schemes, the Noctalia palette, the Ghostty theme and the Herdr
+  desktop theme so they cannot drift apart. Plain data: the leading
+  underscore keeps import-tree from loading this as a flake module; import
+  it by path.
 
   https://github.com/eldritch-theme/eldritch (SPEC.md)
 */
@@ -95,6 +96,62 @@ rec {
         magenta = c.pink;
         cyan = c.cyan;
         white = c.foreground;
+      };
+    };
+
+  /**
+    Herdr desktop theme (`themes/<name>.json`). The terminal slots are
+    abyssTerminal, so a pane matches Ghostty. Herdr derives its chrome from
+    the terminal background and then paints the interface text a generic
+    near-white, so `colors` puts the Abyss roles back: sidebars lift to
+    currentline (there is no darker palette step that keeps the blue), the
+    accent is green, and muted text is the same halfway between foreground
+    and comment that the Noctalia palette uses.
+  */
+  herdr =
+    let
+      a = palettes.abyss;
+      t = abyssTerminal;
+      slots = [
+        "black"
+        "red"
+        "green"
+        "yellow"
+        "blue"
+        "magenta"
+        "cyan"
+        "white"
+      ];
+    in
+    {
+      background = t.background;
+      foreground = t.foreground;
+      selection = t.selectionBackground;
+      cursor = t.cursor;
+      ansi = map (name: t.normal.${name}) slots ++ map (name: t.bright.${name}) slots;
+      colors = {
+        foreground = a.foreground;
+        chrome = a.currentline;
+        canvas = a.background;
+        surface = a.currentline;
+        popover = a.surface;
+        raised = a.overlay;
+        hover = a.surface;
+        selected = a.overlay;
+        border = a.surface;
+        input = a.overlay;
+        muted = "#94a4bf";
+        dim = a.comment;
+        accent = a.green;
+        accent_foreground = a.background;
+        solid = a.green;
+        solid_foreground = a.background;
+        ring = a.green;
+        working = a.yellow;
+        blocked = a.red;
+        done = a.green;
+        idle = a.comment;
+        unknown = a.overlay;
       };
     };
 }

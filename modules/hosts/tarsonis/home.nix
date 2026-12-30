@@ -13,6 +13,7 @@
         self.homeModules.browsersZen
         self.homeModules.common
         self.homeModules.devAiHomeManager
+        self.homeModules.eldritchHerdr
         self.homeModules.hyprlandHomeManager
         self.homeModules.linuxDesktopBasis
         self.homeModules.linuxDesktopDevelop

@@ -11,6 +11,7 @@
         inputs.nvf.homeModules.default
         self.homeModules.common
         self.homeModules.devAiHomeManager
+        self.homeModules.eldritchHerdr
         self.homeModules.ghosttyHomeConfig
         self.homeModules.localdevHomeManager
         self.homeModules.luxusShellHomeManager
